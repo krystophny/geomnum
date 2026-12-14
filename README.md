@@ -1,5 +1,7 @@
 # geomnum
 
+[![Lean](https://github.com/krystophny/geomnum/actions/workflows/ci.yml/badge.svg)](https://github.com/krystophny/geomnum/actions/workflows/ci.yml)
+
 Symplectic geometry and structure-preserving numerics in Lean 4, on top of
 Mathlib. Crisp classical mathematics, machine-checked, zero `sorry`.
 
@@ -40,6 +42,8 @@ forms and the exterior derivative, which Mathlib `v4.16.0` does not yet carry.
 ```bash
 lake exe cache get   # fetch the Mathlib build cache
 lake build
+python3 scripts/check_sources.py                  # sorry, admit, axiom, imports
+lake env lean --run scripts/CheckAxioms.lean      # standard axioms only
 ```
 
 Toolchain: Lean `v4.16.0` with Mathlib `v4.16.0`.
