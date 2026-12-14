@@ -8,6 +8,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Geomnum.PiecewiseSmooth.Saltation
+import Mathlib.Analysis.Calculus.ImplicitContDiff
 
 /-!
 # Derivative of a flow across a transversal face
@@ -132,5 +133,49 @@ theorem preserves_comp {A B Ω₁ Ω₂ Ω₃ : Matrix ι ι ℝ} (hA : Aᵀ * �
     (hB : Bᵀ * Ω₃ * B = Ω₂) : (B * A)ᵀ * Ω₃ * (B * A) = Ω₁ := by
   rw [transpose_mul, ← hA, ← hB]
   simp only [Matrix.mul_assoc]
+
+end Geomnum
+
+namespace Geomnum
+
+open Filter Topology
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+
+/-- The hitting time of a transversal face exists near a crossing and is `C¹`
+(implicit function theorem). -/
+theorem exists_hittingTime {Φm : ℝ × E → E} {n : E →L[ℝ] ℝ} {c s₀ : ℝ} {x₀ : E}
+    (hm : ContDiffAt ℝ 1 Φm (s₀, x₀)) (hhit : n (Φm (s₀, x₀)) = c)
+    (htrans : n (fderiv ℝ Φm (s₀, x₀) (1, 0)) ≠ 0) :
+    ∃ T : E → ℝ, T x₀ = s₀ ∧ ContDiffAt ℝ 1 T x₀ ∧ ∀ᶠ x in 𝓝 x₀, n (Φm (T x, x)) = c := by
+  set g : E × ℝ → ℝ := fun p => n (Φm (p.2, p.1))
+  have hswap : ContDiffAt ℝ 1 (fun p : E × ℝ => (p.2, p.1)) (x₀, s₀) :=
+    contDiffAt_snd.prodMk contDiffAt_fst
+  have hg : ContDiffAt ℝ 1 g (x₀, s₀) :=
+    n.contDiff.contDiffAt.comp _ (hm.comp (x₀, s₀) hswap)
+  have hgd : fderiv ℝ g (x₀, s₀) ∘L ContinuousLinearMap.inr ℝ E ℝ =
+      (n (fderiv ℝ Φm (s₀, x₀) (1, 0))) • ContinuousLinearMap.id ℝ ℝ := by
+    have hΦ : HasFDerivAt Φm (fderiv ℝ Φm (s₀, x₀)) (s₀, x₀) :=
+      (hm.differentiableAt one_ne_zero).hasFDerivAt
+    have hs : HasFDerivAt (fun p : E × ℝ => (p.2, p.1))
+        ((ContinuousLinearMap.snd ℝ E ℝ).prod (ContinuousLinearMap.fst ℝ E ℝ)) (x₀, s₀) :=
+      hasFDerivAt_snd.prodMk hasFDerivAt_fst
+    have h := HasFDerivAt.comp (g := n) (x₀, s₀) n.hasFDerivAt
+      (HasFDerivAt.comp (g := Φm) (f := fun p : E × ℝ => (p.2, p.1)) (x₀, s₀) hΦ hs)
+    have h' : HasFDerivAt g _ (x₀, s₀) := h
+    rw [h'.fderiv]
+    ext
+    simp
+  have hne := htrans
+  have if₂ : (fderiv ℝ g (x₀, s₀) ∘L ContinuousLinearMap.inr ℝ E ℝ).IsInvertible := by
+    rw [hgd]
+    refine ContinuousLinearMap.IsInvertible.of_inverse
+      (g := (n (fderiv ℝ Φm (s₀, x₀) (1, 0)))⁻¹ • ContinuousLinearMap.id ℝ ℝ) ?_ ?_ <;>
+      ext <;> simp [hne]
+  refine ⟨hg.implicitFunction one_ne_zero if₂, ?_, ?_, ?_⟩
+  · exact hg.implicitFunction_apply_self one_ne_zero if₂
+  · exact hg.contDiffAt_implicitFunction one_ne_zero if₂
+  · filter_upwards [hg.eventually_apply_implicitFunction one_ne_zero if₂] with x hx
+    simpa [g, hhit] using hx
 
 end Geomnum
