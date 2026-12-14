@@ -1,0 +1,107 @@
+# Plan
+
+geomnum aims at machine-checked theory for geometric mechanics and its
+structure-preserving discretization: ODEs and PDEs, symplectic, Poisson and
+metriplectic structures, possibly degenerate and state-dependent, and their
+discrete counterparts.
+
+## Scope and structure
+
+- geomnum holds general definitions and theorems with a stable API. Each
+  general theorem gets a worked example from the sources below in
+  `Geomnum/Examples/`.
+- A result from a paper lives in its own repository. That repository pins a
+  tagged geomnum release, states the paper's theorem in one file and proves it
+  from geomnum. Lemmas that turn out to be general move back into geomnum, and
+  from there to Mathlib.
+- The next piece of general theory is chosen by the paper that needs it.
+- Work happens on open subsets $U \subseteq \mathbb{R}^n$ (or normed spaces)
+  until Mathlib has differential forms on manifolds.
+
+Sources: Arnold, *Mathematical Methods of Classical Mechanics*. Abraham and
+Marsden, *Foundations of Mechanics*. McDuff and Salamon, *Introduction to
+Symplectic Topology*. Hairer, Lubich and Wanner, *Geometric Numerical
+Integration*. Leimkuhler and Reich, *Simulating Hamiltonian Dynamics*.
+Sanz-Serna and Calvo, *Numerical Hamiltonian Problems*. Marsden and West,
+*Discrete mechanics and variational integrators*.
+
+## Mathlib v4.36.0 baseline
+
+| Available | Missing |
+|---|---|
+| `Matrix.symplecticGroup` with $\det A$ a unit | $\det A = 1$ on $\mathrm{Sp}(2n,\mathbb{R})$ |
+| `extDeriv` on normed spaces, $d^2 = 0$, pullback | Forms on manifolds, wedge product of forms, Cartan's formula |
+| Picard–Lindelöf, integral curves, Gronwall | Flow maps with smooth dependence on initial data |
+| Alternating and bilinear forms, `Nondegenerate` | Poisson and metric brackets |
+
+## Layers
+
+Notation: $\omega$ is a 2-form on $U$ with matrix $\Omega(x)$, $\omega_0 =
+dq\wedge dp$ with matrix $J$ is the canonical form, and $H, S, C : U \to
+\mathbb{R}$ are smooth functions.
+
+**A. Bracket algebra.**
+
+- Poisson: $P(x)$ antisymmetric with the Jacobi identity, equations of motion $\dot x = P\nabla H$, Casimirs $C$ with $P\nabla C = 0$.
+- Presymplectic: closed $\omega$ of constant rank with $\ker\omega \neq 0$.
+- Metric: $G(x)$ symmetric positive semidefinite.
+- Metriplectic: $\dot x = P\nabla H + G\nabla S$ with $P\nabla S = 0$ and $G\nabla H = 0$, so that $\dot H = 0$ and $\dot S \ge 0$.
+- Linear normal forms: $\det A = 1$ on $\mathrm{Sp}(2n)$, eigenvalues in reciprocal pairs, linear Darboux.
+
+**B. Phase-space Lagrangians.** $L(z,\dot z) = \theta(z)\cdot\dot z - H(z)$ for a 1-form $\theta$. Its Euler–Lagrange equations are $\iota_{\dot z}\,\omega = dH$ with $\omega = -d\theta$. Instances: canonical $\theta = p\,dq$, and the guiding-centre Lagrangian of charged-particle motion in a strong magnetic field, where $\omega$ is degenerate in the original coordinates.
+
+**C. Maps preserving a structure.** A map $\Psi : U \to U$ preserves $\omega$ if
+
+$$D\Psi(x)^\top\,\Omega(\Psi(x))\,D\Psi(x) = \Omega(x).$$
+
+Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordinate change $\chi$ with $\chi^*\omega_0 = \omega$. The Poisson-map analogue.
+
+**D. Discrete mechanics.**
+
+- Generating functions of types 1–4 with invertible mixed Hessian give symplectic maps.
+- A regular discrete Lagrangian $L_d(q_0,q_1)$ defines a map through the discrete Euler–Lagrange equations, and that map preserves the discrete symplectic form. The degenerate case is stated once a target paper fixes its hypotheses.
+- Instances: both symplectic Euler variants, Störmer–Verlet, implicit midpoint.
+- Runge–Kutta methods: $b_i a_{ij} + b_j a_{ji} = b_i b_j$ for all $i,j$ is sufficient for symplecticity, and necessary for irreducible methods. Gauss–Legendre methods. Exact preservation of quadratic invariants.
+- Composition, adjoint methods, and splitting for Poisson systems, which preserves Casimirs.
+- Ge–Marsden: if every first integral is a function of $H$, an energy-preserving symplectic one-step map equals the exact flow at a time $\tau(h,H)$.
+- Backward error analysis with a modified Hamiltonian.
+
+**E. Flows.** Group law, variational equation, $\Phi_t^*\omega = \omega$, Liouville volume preservation, Noether correspondence. Cartan's formula for forms on normed spaces goes to Mathlib first.
+
+**F. Piecewise-smooth Hamiltonians.** $H$ continuous, smooth on both sides of a hypersurface with normal $n$, and the flow $f_\pm = J\nabla H_\pm$ crossing it transversally ($n^\top f_- \neq 0$). Continuity of $H$ gives $\nabla H_+ - \nabla H_- = \beta n$, so the derivative of the flow map jumps by the saltation matrix
+
+$$S = I + \frac{(f_+ - f_-)\,n^\top}{n^\top f_-} = I + \alpha\,J n n^\top, \qquad \alpha = \frac{\beta}{n^\top f_-},$$
+
+and $S^\top J S = J$ because $n^\top J n = 0$.
+
+**G. Semi-discrete PDEs.** A discrete de Rham complex: matrices for grad, curl and div with $\mathrm{curl}\circ\mathrm{grad} = 0$ and $\mathrm{div}\circ\mathrm{curl} = 0$. Poisson systems $\dot x = P(x)\nabla H$ built on it, such as particle-in-cell Vlasov–Maxwell, where the discrete Gauss law is a Casimir of $P$. Metric terms $G\nabla S$ for collisions, with conservation of particle number, momentum and energy and the H-theorem.
+
+**H. Discrete phase spaces and quantization.** For odd $N$ and prime $p$:
+
+- $\mathbb{Z}_N^{2n}$ with $\langle x,y\rangle = x^\top J y \bmod N$, $\tau = e^{2\pi i/N}$ and Weyl–Heisenberg operators with $W(x)W(y) = \tau^{2^{-1}\langle x,y\rangle}\,W(x+y)$.
+- The Weil representation of $\mathrm{Sp}(2n,\mathbb{F}_p)$, which realizes symplectic maps as unitaries $U_A$ with $U_A W(x) U_A^{-1} = W(Ax)$, and the discrete Wigner function.
+- Quantized cat maps $A \in \mathrm{SL}(2,\mathbb{Z})$ on the torus, under the parity condition that makes them quantizable, with the same exact conjugation property.
+- The Moyal product on polynomials, an exact finite sum $f\star g = \sum_k \frac{1}{k!}\left(\frac{i\hbar}{2}\right)^k \Pi^k(f,g)$ with the Poisson bivector $\Pi$, and the Weyl algebra it defines.
+- Strang splitting $e^{hA/2}e^{hB}e^{hA/2} = e^{h(A+B)} + O(h^3)$ for matrices.
+
+**I. Symplectic manifolds.** $\Omega^k(M)$, Darboux, the cotangent bundle with $\omega = -d\theta$, Hamiltonian vector fields, momentum maps, reduction. Blocked until Mathlib has forms on manifolds.
+
+## Order
+
+1. A and C. Brackets and structure-preserving maps, with the conjugation theorem.
+2. H. Finite phase spaces, which need no calculus.
+3. D. Generating functions, discrete Lagrangians and their instances.
+4. F. The saltation matrix.
+5. G and E.
+6. I, together with Mathlib.
+
+## Planned paper repositories
+
+| Paper result | Uses |
+|---|---|
+| Guiding-centre integrators: a symplectic integrator applied after a transformation to canonical coordinates preserves the original non-canonical form | B, C, D |
+| Guiding-centre motion in piecewise linear fields: the flow preserves $\omega$ wherever orbits cross element faces transversally | C, F |
+| Variational integrators for degenerate Lagrangians: the projected discrete map preserves the non-canonical form | B, D |
+| Metriplectic relaxation of a magnetic field $B$: the magnetic energy decreases and the helicity is conserved when $G B = 0$ | A, G |
+| Particle-in-cell Vlasov–Maxwell: antisymmetry, Jacobi identity and Gauss-law Casimir of the semi-discrete bracket | A, G |
+| Discrete gravity on triangulations: presymplectic structure of the discrete evolution steps | D |
