@@ -86,21 +86,87 @@ and $S^\top J S = J$ because $n^\top J n = 0$.
 
 **I. Symplectic manifolds.** $\Omega^k(M)$, Darboux, the cotangent bundle with $\omega = -d\theta$, Hamiltonian vector fields, momentum maps, reduction. Blocked until Mathlib has forms on manifolds.
 
+## Priority: SIMPLE, GORILLA and MEPHIT
+
+The first goal is complete proofs of every exact claim in the papers behind
+three codes of the TU Graz plasma group:
+
+- SIMPLE: implicit and semi-implicit symplectic integrators for guiding-centre
+  orbits with non-canonical quadrature (JCP 2020, PPCF 2025, NME 2026).
+- GORILLA: guiding-centre orbits in piecewise linear fields, a Hamiltonian
+  that is only piecewise smooth (PoP 2020 with preprint, EPS 2021, EPS 2022,
+  JOSS 2023, PPCF 2025).
+- MEPHIT: Fourier finite elements for magnetostatics in curvilinear
+  coordinates, magnetic field as differential form and as tensor density
+  (CPC 2022, 2016 talk, Varenna 2022).
+
+Each code gets one repository `itpplasma/<code>-formal` that holds a claim
+inventory per paper, the paper-specific Lean proofs and the fortsym
+derivations. The papers of one code share their algorithm, so one repository
+per code avoids duplicated definitions.
+
+### Placement of the building blocks
+
+| Block | Content | Lives in | Used by |
+|---|---|---|---|
+| Symplectic one-step methods | partitioned Runge–Kutta criterion $b_i\hat a_{ij} + b_j a_{ji} = b_i b_j$, symplectic Euler, Störmer–Verlet, implicit midpoint | geomnum D | SIMPLE |
+| Conjugation | a method in non-canonical stages is the canonical method for $H\circ\Phi^{-1}$, pullback of $\omega$ | geomnum C | SIMPLE |
+| Cyclic coordinates | a conserved conjugate momentum stays conserved under every (P)RK step | geomnum D | SIMPLE, GORILLA |
+| Time reparametrization | same orbits, invariance of $\oint\theta$ on energy surfaces | geomnum E | SIMPLE, GORILLA |
+| Affine constant-coefficient ODEs | $e^{\tau a}$, truncated series, RK4 equals the 4th-order Taylor step | geomnum E | GORILLA |
+| Piecewise smooth flows | saltation matrix at transversal crossings, measure-zero exceptional sets | geomnum F | GORILLA |
+| Discrete de Rham complex on tetrahedra | P1, Nédélec, Raviart–Thomas, $\nabla\times$ P1 $\subset$ divergence-free RT0 | geomnum G | GORILLA, MEPHIT |
+| Densities and forms | covariant tensor densities as differential forms, reluctivity density $\nu_{kl} = g_{kl}\nu/\sqrt{g}$ as Hodge operator, metric-free grad, curl and div | geomnum (new layer on normed spaces) | MEPHIT |
+| Guiding-centre Lagrangian | $L = \frac{e}{c}A^*_i\dot x^i - H$, canonical form when $A^*_r = 0$, invariance of $v_\parallel^2 - 2U$ | geomnum `Models/GuidingCentre` | SIMPLE, GORILLA |
+| Implicit function theorem, Lax–Milgram, Neumann series | applications only | Mathlib | all |
+| Canonicalizing coordinate ODE, exit time from a tetrahedron, Fourier reduction, linearized ideal MHD | paper-specific | `<code>-formal` | one code each |
+
+### Critical path
+
+1. fortsym export to Lean for symbolic identities. Most exact claims are
+   identities (canonical form of the Lagrangian, constraint invariance, Hodge
+   star in coordinates, Fourier reduction), so this unblocks the largest
+   share.
+2. geomnum C: maps preserving a state-dependent $\omega$, pullback and
+   conjugation. Needed by SIMPLE and GORILLA.
+3. geomnum E and F: affine cell flows and the saltation matrix, then the
+   GORILLA symplecticity theorem. No paper proves it yet, so this result has
+   the highest value.
+4. geomnum D: the partitioned Runge–Kutta criterion and its instances, then
+   the SIMPLE theorems with their chart conditions stated explicitly.
+5. geomnum G and the density layer, then the MEPHIT theorems.
+
+## Verification chain
+
+A formula from a paper or book enters once, as fortsym input, and a person
+compares its rendered LaTeX with the source. fortsym derives identities and
+generates code. Each derived identity goes to Lean as a statement with a
+certificate (cofactors, inverses, exact coefficients) that the kernel checks.
+Generated Lean files are committed, so neither the build nor a registry needs
+fortsym. Each generated kernel is tested at random points against fortsym's
+exact or interval evaluation of the same expression. For a registry
+submission, `Challenge.lean` states the claim in Mathlib terms and is the one
+file a person reviews in full.
+
+| Level | Meaning |
+|---|---|
+| candidate | produced, not checked |
+| checked | two independent engines agree, or the generated code passed its differential test |
+| proved | Lean kernel, standard axioms only |
+| registered | the registry comparator accepts the Challenge/Solution pair |
+
 ## Order
 
-1. A and C. Brackets and structure-preserving maps, with the conjugation theorem.
-2. H. Finite phase spaces, which need no calculus.
-3. D. Generating functions, discrete Lagrangians and their instances.
-4. F. The saltation matrix.
-5. G and E.
-6. I, together with Mathlib.
+1. Priority above, steps 1–5.
+2. A and the rest of C, D and E.
+3. H. Finite phase spaces, which need no calculus.
+4. G beyond tetrahedral elements.
+5. I, together with Mathlib.
 
-## Planned paper repositories
+## Later paper repositories
 
 | Paper result | Uses |
 |---|---|
-| Guiding-centre integrators: a symplectic integrator applied after a transformation to canonical coordinates preserves the original non-canonical form | B, C, D |
-| Guiding-centre motion in piecewise linear fields: the flow preserves $\omega$ wherever orbits cross element faces transversally | C, F |
 | Variational integrators for degenerate Lagrangians: the projected discrete map preserves the non-canonical form | B, D |
 | Metriplectic relaxation of a magnetic field $B$: the magnetic energy decreases and the helicity is conserved when $G B = 0$ | A, G |
 | Particle-in-cell Vlasov–Maxwell: antisymmetry, Jacobi identity and Gauss-law Casimir of the semi-discrete bracket | A, G |
