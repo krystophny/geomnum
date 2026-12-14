@@ -11,3 +11,5 @@ import Geomnum.PiecewiseSmooth.Chain
 import Geomnum.DeRham.PiecewiseLinear
 import Geomnum.Numerics.RungeKutta
 import Geomnum.Symplectic.Conjugation
+import Geomnum.Numerics.PartitionedRungeKutta
+import Geomnum.Numerics.StageEquations
