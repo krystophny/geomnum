@@ -11,6 +11,7 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 
 /-!
 # Symplecticity of Runge–Kutta methods
@@ -126,10 +127,15 @@ theorem rk_symplectic (J : Matrix ι ι ℝ) (a : Fin s → Fin s → ℝ) (b : 
   rw [hexp, hlin, hsym, hquad, smul_neg, smul_smul]
   abel
 
-/-- Implicit midpoint: `a = 1/2`, `b = 1`. -/
+/-- Implicit midpoint (`a = 1/2`, `b = 1`) satisfies the symplecticity condition. -/
 theorem midpoint_symplectic_coef :
-    ∀ i j : Fin 1, (1 : ℝ) * (1 / 2) + 1 * (1 / 2) = 1 * 1 := by
-  intro _ _; norm_num
+    let a : Fin 1 → Fin 1 → ℝ := ![![1 / 2]]
+    let b : Fin 1 → ℝ := ![1]
+    ∀ i j, b i * a i j + b j * a j i = b i * b j := by
+  intro a b i j
+  fin_cases i; fin_cases j
+  simp [a, b]
+  norm_num
 
 /-- Two-stage Gauss–Legendre coefficients satisfy the symplecticity condition. -/
 theorem gauss2_symplectic_coef :
@@ -139,5 +145,19 @@ theorem gauss2_symplectic_coef :
     ∀ i j, b i * a i j + b j * a j i = b i * b j := by
   intro a b i j
   fin_cases i <;> fin_cases j <;> simp [a, b] <;> ring
+
+end Geomnum
+
+namespace Geomnum
+
+variable {ι : Type*} [Fintype ι] {s : ℕ}
+
+/-- A Runge–Kutta step `y₁ = y₀ + h • ∑ i, b i • f (Y i)` preserves every linear
+invariant `c ⬝ᵥ y` of the vector field, such as the toroidal canonical momentum
+of an axisymmetric field. -/
+theorem rk_linear_invariant (f : (ι → ℝ) → ι → ℝ) (c : ι → ℝ)
+    (hc : ∀ y, c ⬝ᵥ f y = 0) (b : Fin s → ℝ) (h : ℝ) (Y : Fin s → ι → ℝ) (y₀ : ι → ℝ) :
+    c ⬝ᵥ (y₀ + h • ∑ i, b i • f (Y i)) = c ⬝ᵥ y₀ := by
+  simp [dotProduct_add, dotProduct_smul, dotProduct_sum, hc]
 
 end Geomnum
