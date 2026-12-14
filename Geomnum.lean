@@ -9,3 +9,5 @@ import Geomnum.PiecewiseSmooth.Saltation
 import Geomnum.PiecewiseSmooth.Crossing
 import Geomnum.PiecewiseSmooth.Chain
 import Geomnum.DeRham.PiecewiseLinear
+import Geomnum.Numerics.RungeKutta
+import Geomnum.Symplectic.Conjugation

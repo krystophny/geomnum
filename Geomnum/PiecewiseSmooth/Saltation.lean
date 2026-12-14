@@ -6,6 +6,7 @@ Authors: Christopher Albert
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Saltation matrix
@@ -120,5 +121,57 @@ theorem saltation_symplectic {P Ω : Matrix ι ι ℝ} (hP : Pᵀ = -P) (hΩP : 
     Matrix.smul_mul, Matrix.mul_smul, h1, h2, Matrix.neg_mul, h3, neg_zero, smul_neg,
     smul_zero, add_zero]
   abel
+
+end Geomnum
+
+namespace Geomnum
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Crossing for a non-canonical, possibly degenerate structure. On each side the
+field `f±` satisfies `Ω± *ᵥ f± = g±` with antisymmetric `Ω±`. If the Hamiltonian is
+continuous across the face (`g₊ - g₋ = β • n`) and the one-form `θ` with
+`dθ = Ω` is continuous across it (`Ω₊ - Ω₋ = n ∧ k`, see
+`exists_dtheta_jump`), the saltation matrix maps `Ω₊` back to `Ω₋`. -/
+theorem saltation_presymplectic {Ωm Ωp : Matrix ι ι ℝ} (hΩp : Ωpᵀ = -Ωp)
+    {n k fm fp gm gp : ι → ℝ} {β : ℝ}
+    (hjumpΩ : Ωp - Ωm = vecMulVec n k - vecMulVec k n)
+    (hfm : Ωm *ᵥ fm = gm) (hfp : Ωp *ᵥ fp = gp) (hg : gp - gm = β • n)
+    (h : n ⬝ᵥ fm ≠ 0) :
+    (saltation n fm fp)ᵀ * Ωp * saltation n fm fp = Ωm := by
+  set c : ℝ := (n ⬝ᵥ fm)⁻¹
+  set d : ι → ℝ := c • (fp - fm)
+  have hΩpfm : Ωp *ᵥ fm = gm + (k ⬝ᵥ fm) • n - (n ⬝ᵥ fm) • k := by
+    have : Ωp = Ωm + (vecMulVec n k - vecMulVec k n) := by rw [← hjumpΩ]; abel
+    rw [this, add_mulVec, sub_mulVec, vecMulVec_mulVec, vecMulVec_mulVec, hfm]
+    ext i
+    simp [smul_eq_mul, mul_comm]
+    ring
+  have hw : Ωp *ᵥ d = (c * (β - k ⬝ᵥ fm)) • n + k := by
+    simp only [d, mulVec_smul, mulVec_sub, hfp, hΩpfm]
+    ext i
+    have hgi := congrFun hg i
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.add_apply] at hgi ⊢
+    simp only [c]
+    field_simp
+    linear_combination hgi
+  have hdd : d ⬝ᵥ (Ωp *ᵥ d) = 0 := dotProduct_mulVec_self_of_antisymm hΩp d
+  have hS : saltation n fm fp = 1 + vecMulVec d n := rfl
+  have e1 : Ωp * vecMulVec d n = vecMulVec (Ωp *ᵥ d) n := mul_vecMulVec _ _ _
+  have e2 : vecMulVec n d * Ωp = -vecMulVec n (Ωp *ᵥ d) := by
+    rw [vecMulVec_mul, ← mulVec_transpose, hΩp, neg_mulVec]
+    ext i j
+    simp [vecMulVec_apply]
+  have e3 : vecMulVec n (Ωp *ᵥ d) * vecMulVec d n = 0 := by
+    rw [vecMulVec_mul_vecMulVec, dotProduct_comm, hdd, zero_smul, vecMulVec_zero]
+  rw [hS, transpose_add, transpose_one, transpose_vecMulVec]
+  simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, e1, e2,
+    Matrix.neg_mul, e3, neg_zero, add_zero]
+  have hΩm : Ωm = Ωp - (vecMulVec n k - vecMulVec k n) := by rw [← hjumpΩ]; abel
+  rw [hΩm, hw]
+  ext i j
+  simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.neg_apply, vecMulVec_apply,
+    Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  ring
 
 end Geomnum
