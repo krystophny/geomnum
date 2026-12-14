@@ -20,6 +20,9 @@ Main results:
   preserves volume and carries the field before to the field after.
 * `crossingMap_symplectic`: for a continuous Hamiltonian that is affine on both
   sides, the crossing preserves the symplectic form `Ω = P⁻¹`.
+* `crossingMap_presymplectic`: for a phase-space Lagrangian `θ · ẋ - H` with `θ`
+  and `H` affine on both sides and continuous across the face, the crossing
+  preserves `dθ`, also when it is degenerate.
 * `IsAffineWith.symplectic_comp`, `IsAffineWith.det_comp`: both properties pass
   to compositions.
 -/
@@ -86,5 +89,43 @@ theorem det_updateCol_of_transport {L : Matrix ι ι ℝ} (hL : L.det = 1) {bm b
     (hb : L *ᵥ bm = bp) (M : Matrix ι ι ℝ) (j : ι) :
     ((L * M).updateCol j bp).det = (M.updateCol j bm).det := by
   rw [← hb, ← mul_updateCol_eq, det_mul, hL, one_mul]
+
+omit [DecidableEq ι] in
+/-- Two affine one-forms `θ±(x) = M± *ᵥ x + b±` that agree on the face
+`n ⬝ᵥ x = c` have exterior derivatives `Ω± = M±ᵀ - M±` differing by `n ∧ k`. -/
+theorem exists_dtheta_jump {n : ι → ℝ} {c : ℝ} {Mm Mp : Matrix ι ι ℝ} {bm bp : ι → ℝ}
+    (hn : n ≠ 0) (hagree : ∀ x, n ⬝ᵥ x = c → Mp *ᵥ x + bp = Mm *ᵥ x + bm) :
+    ∃ k : ι → ℝ, (Mpᵀ - Mp) - (Mmᵀ - Mm) = vecMulVec n k - vecMulVec k n := by
+  have hrow : ∀ i, ∃ β : ℝ, Mp i - Mm i = β • n := fun i =>
+    exists_jump_eq_smul_normal (am := bm i) (ap := bp i) hn fun x hx => by
+      have := congrFun (hagree x hx) i
+      simpa [mulVec, dotProduct_comm] using this
+  choose k hk using hrow
+  refine ⟨k, ?_⟩
+  ext i j
+  have hi := congrFun (hk i) j
+  have hj := congrFun (hk j) i
+  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at hi hj
+  simp only [Matrix.sub_apply, Matrix.transpose_apply, vecMulVec_apply]
+  linear_combination hj - hi
+
+/-- Phase-space Lagrangian `L = θ(x) · ẋ - H(x)` with `θ` and `H` affine on each side
+of the face and continuous across it. Its Euler–Lagrange field `f±` solves
+`Ω± *ᵥ f± = ∇H±` with `Ω± = M±ᵀ - M±`. The exact crossing map is affine with a
+linear part `L` that satisfies `Lᵀ * Ω₊ * L = Ω₋`, also when `Ω` is degenerate. -/
+theorem crossingMap_presymplectic {n : ι → ℝ} {c : ℝ} {Mm Mp : Matrix ι ι ℝ}
+    {bm bp gm gp fm fp : ι → ℝ} {am ap : ℝ} (hn : n ≠ 0)
+    (hθ : ∀ x, n ⬝ᵥ x = c → Mp *ᵥ x + bp = Mm *ᵥ x + bm)
+    (hH : ∀ x, n ⬝ᵥ x = c → gp ⬝ᵥ x + ap = gm ⬝ᵥ x + am)
+    (hfm : (Mmᵀ - Mm) *ᵥ fm = gm) (hfp : (Mpᵀ - Mp) *ᵥ fp = gp)
+    (h : n ⬝ᵥ fm ≠ 0) (T : ℝ) :
+    ∃ L, IsAffineWith (crossingMap n c fm fp T) L ∧
+      Lᵀ * (Mpᵀ - Mp) * L = Mmᵀ - Mm := by
+  obtain ⟨k, hk⟩ := exists_dtheta_jump hn hθ
+  obtain ⟨β, hβ⟩ := exists_jump_eq_smul_normal hn hH
+  have hanti : (Mpᵀ - Mp)ᵀ = -(Mpᵀ - Mp) := by
+    rw [transpose_sub, transpose_transpose, neg_sub]
+  exact ⟨_, isAffineWith_crossingMap h T,
+    saltation_presymplectic hanti hk hfm hfp hβ h⟩
 
 end Geomnum
