@@ -1,0 +1,304 @@
+/-
+Copyright (c) 2026 Christopher Albert. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christopher Albert
+-/
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Topology.MetricSpace.Thickening
+import Mathlib.Topology.UniformSpace.HeineCantor
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Geomnum.Flows.LinearODE
+
+/-!
+# Differentiable dependence of ODE solutions on the initial point
+
+Let `E` be finite-dimensional, `U ⊆ E` open, and `f : U → E` with derivative `f'`
+continuous on `U`. Let `φ x : ℝ → E` solve `ẏ = f(y)` on `[a, b]` with `φ x a = x`
+for every `x` near `x₀`, and let `φ x₀` stay in `U`. Let `M` solve the variational
+equation
+
+  `Ṁ(t) = f'(φ x₀ t) M(t)`,  `M(a) = 1`.
+
+* `norm_sub_sub_le_of_variational`: for every `ε > 0` and `x` near `x₀`,
+  `‖φ x t - φ x₀ t - M t (x - x₀)‖ ≤ ε ‖x - x₀‖`, uniformly in `t ∈ [a, b]`.
+* `hasFDerivAt_of_variational`: `x ↦ φ x t` has derivative `M t` at `x₀`.
+* `hasFDerivAt_uncurry_of_variational`: for `a < t < b`, `(s, x) ↦ φ x s` has
+  derivative `(σ, w) ↦ σ f(φ x₀ t) + M t w` at `(t, x₀)`.
+
+* `exists_variational`: `M` exists on `[a, b]` (from `exists_linearODE_solution`).
+
+The proof bounds the distance of
+two trajectories by Grönwall's inequality as long as both stay in a tube around
+`φ x₀` where `f` is Lipschitz (`dist_le_of_tube`), and shows by a first-exit
+argument that nearby trajectories never leave the tube.
+-/
+
+open Set Filter Metric Asymptotics
+open scoped NNReal Topology
+
+namespace Geomnum
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- `gronwallBound 0 K ε x` is linear in `ε`. -/
+theorem gronwallBound_zero_eq_mul (K ε x : ℝ) :
+    gronwallBound 0 K ε x = ε * gronwallBound 0 K 1 x := by
+  unfold gronwallBound; split_ifs <;> ring
+
+/-- Two trajectories that start `η` apart, with `η e^{C(b-a)} < r`, stay within the tube
+of radius `r` around the first, where `f` is `C`-Lipschitz on each ball, and their
+distance grows at most like `η e^{C(t-a)}`. -/
+theorem dist_le_of_tube {f : E → E} {φ ψ : ℝ → E} {a b r : ℝ} {C : ℝ≥0}
+    (hlip : ∀ t ∈ Icc a b, LipschitzOnWith C f (closedBall (φ t) r))
+    (hφ : ∀ t ∈ Icc a b, HasDerivWithinAt φ (f (φ t)) (Icc a b) t)
+    (hψ : ∀ t ∈ Icc a b, HasDerivWithinAt ψ (f (ψ t)) (Icc a b) t)
+    (hsmall : dist (ψ a) (φ a) * Real.exp (C * (b - a)) < r) :
+    ∀ t ∈ Icc a b, dist (ψ t) (φ t) ≤ dist (ψ a) (φ a) * Real.exp (C * (t - a)) := by
+  set η := dist (ψ a) (φ a)
+  have hφc : ContinuousOn φ (Icc a b) := fun t ht => (hφ t ht).continuousWithinAt
+  have hψc : ContinuousOn ψ (Icc a b) := fun t ht => (hψ t ht).continuousWithinAt
+  have hexp : ∀ t ∈ Icc a b, η * Real.exp (C * (t - a)) ≤ η * Real.exp (C * (b - a)) :=
+    fun t ht => mul_le_mul_of_nonneg_left (Real.exp_le_exp.2
+      (mul_le_mul_of_nonneg_left (by linarith [ht.2]) C.2)) dist_nonneg
+  -- Grönwall on `[a, τ]` while `ψ` stays in the tube
+  have hgr : ∀ τ ∈ Icc a b, (∀ t ∈ Ico a τ, dist (ψ t) (φ t) ≤ r) →
+      dist (ψ τ) (φ τ) ≤ η * Real.exp (C * (τ - a)) := by
+    intro τ hτ hin
+    have hsub : Icc a τ ⊆ Icc a b := Icc_subset_Icc le_rfl hτ.2
+    have hsub' : ∀ t ∈ Ico a τ, t ∈ Ico a b := fun t ht => ⟨ht.1, ht.2.trans_le hτ.2⟩
+    exact dist_le_of_trajectories_ODE_of_mem (v := fun _ => f)
+      (s := fun t => closedBall (φ t) r)
+      (fun t ht => hlip t (Ico_subset_Icc_self (hsub' t ht))) (hψc.mono hsub)
+      (fun t ht => (hψ t (Ico_subset_Icc_self (hsub' t ht))).mono_of_mem_nhdsWithin
+        (Icc_mem_nhdsGE_of_mem (hsub' t ht)))
+      (fun t ht => mem_closedBall.2 (hin t ht)) (hφc.mono hsub)
+      (fun t ht => (hφ t (Ico_subset_Icc_self (hsub' t ht))).mono_of_mem_nhdsWithin
+        (Icc_mem_nhdsGE_of_mem (hsub' t ht)))
+      (fun t ht => mem_closedBall_self (by
+        have := hin a ⟨le_rfl, ht.1.trans_lt ht.2⟩
+        exact dist_nonneg.trans this))
+      le_rfl τ ⟨hτ.1, le_rfl⟩
+  -- first exit from the open tube
+  have hin : ∀ t ∈ Icc a b, dist (ψ t) (φ t) < r := by
+    by_contra hcon
+    push Not at hcon
+    set S := Icc a b ∩ {t | r ≤ dist (ψ t) (φ t)}
+    have hSne : S.Nonempty := let ⟨t, ht, h⟩ := hcon; ⟨t, ht, h⟩
+    have hS : IsClosed S :=
+      (continuous_dist.comp_continuousOn (hψc.prodMk hφc)).preimage_isClosed_of_isClosed
+        isClosed_Icc isClosed_Ici
+    have hτ : sInf S ∈ S := hS.csInf_mem hSne ⟨a, fun t ht => ht.1.1⟩
+    have hbelow : ∀ t ∈ Ico a (sInf S), dist (ψ t) (φ t) ≤ r := fun t ht => by
+      by_contra h
+      push Not at h
+      exact (not_le.2 ht.2) (csInf_le (⟨a, fun t (ht : t ∈ S) => ht.1.1⟩ : BddBelow S)
+        (⟨⟨ht.1, ht.2.le.trans hτ.1.2⟩, h.le⟩ : t ∈ S))
+    have h2 : r ≤ dist (ψ (sInf S)) (φ (sInf S)) := hτ.2
+    have := hgr _ hτ.1 hbelow
+    linarith [hexp _ hτ.1]
+  exact fun t ht => hgr t ht fun s hs => (hin s ⟨hs.1, hs.2.le.trans ht.2⟩).le
+
+variable [FiniteDimensional ℝ E]
+
+/-- Near a compact set `K ⊆ U` where `f'` is continuous, `f` is uniformly Lipschitz on
+balls and uniformly differentiable. -/
+theorem exists_tube_bounds {f : E → E} {f' : E → E →L[ℝ] E} {U K : Set E}
+    (hU : IsOpen U) (hK : IsCompact K) (hKU : K ⊆ U)
+    (hf : ∀ y ∈ U, HasFDerivAt f (f' y) y) (hf' : ContinuousOn f' U) :
+    ∃ r > 0, ∃ C : ℝ≥0, (∀ p ∈ K, LipschitzOnWith C f (closedBall p r)) ∧
+      (∀ p ∈ K, ‖f' p‖ ≤ C) ∧
+      ∀ ε > 0, ∃ δ > 0, δ ≤ r ∧ ∀ p ∈ K, ∀ y ∈ closedBall p δ,
+        ‖f y - f p - f' p (y - p)‖ ≤ ε * ‖y - p‖ := by
+  obtain ⟨r, hr, hrU⟩ := hK.exists_cthickening_subset_open hU hKU
+  have hKr : IsCompact (cthickening r K) := hK.cthickening
+  have hball : ∀ p ∈ K, ∀ ρ ≤ r, closedBall p ρ ⊆ cthickening r K := fun p hp ρ hρ =>
+    (closedBall_subset_closedBall hρ).trans (closedBall_subset_cthickening hp r)
+  obtain ⟨C₀, hC₀⟩ := hKr.exists_bound_of_continuousOn (hf'.mono hrU)
+  set C : ℝ≥0 := ⟨max C₀ 0, le_max_right _ _⟩
+  have hC : ∀ y ∈ cthickening r K, ‖f' y‖ ≤ C := fun y hy =>
+    (hC₀ y hy).trans (le_max_left _ _)
+  have hderiv : ∀ s ⊆ cthickening r K, ∀ y ∈ s, HasFDerivWithinAt f (f' y) s y :=
+    fun s hs y hy => (hf y (hrU (hs hy))).hasFDerivWithinAt
+  refine ⟨r, hr, C, fun p hp => ?_, fun p hp => hC p (self_subset_cthickening K hp),
+    fun ε hε => ?_⟩
+  · exact (convex_closedBall p r).lipschitzOnWith_of_nnNorm_hasFDerivWithin_le
+      (hderiv _ (hball p hp r le_rfl)) (fun y hy => by
+        rw [← NNReal.coe_le_coe, coe_nnNorm]; exact hC y (hball p hp r le_rfl hy))
+  · obtain ⟨δ, hδ, hδU⟩ := Metric.uniformContinuousOn_iff_le.1
+      (hKr.uniformContinuousOn_of_continuous (hf'.mono hrU)) ε hε
+    refine ⟨min δ r, lt_min hδ hr, min_le_right _ _, fun p hp y hy => ?_⟩
+    have hs := hball p hp (min δ r) (min_le_right _ _)
+    refine (convex_closedBall p (min δ r)).norm_image_sub_le_of_norm_hasFDerivWithin_le'
+      (hderiv _ hs) (fun z hz => ?_) (mem_closedBall_self (lt_min hδ hr).le) hy
+    rw [← dist_eq_norm]
+    exact hδU z (hs hz) p (self_subset_cthickening K hp)
+      ((mem_closedBall.1 hz).trans (min_le_left _ _))
+
+variable {f : E → E} {f' : E → E →L[ℝ] E} {U : Set E} {φ : E → ℝ → E} {x₀ : E} {a b : ℝ}
+  {M : ℝ → E →L[ℝ] E}
+
+/-- **Uniform first-order estimate.** Solutions from `x` near `x₀` satisfy
+`‖φ x t - φ x₀ t - M t (x - x₀)‖ ≤ ε ‖x - x₀‖` for all `t ∈ [a, b]`. -/
+theorem norm_sub_sub_le_of_variational (hab : a ≤ b) (hU : IsOpen U)
+    (hf : ∀ y ∈ U, HasFDerivAt f (f' y) y) (hf' : ContinuousOn f' U)
+    (hφ : ∀ᶠ x in 𝓝 x₀, φ x a = x ∧
+      ∀ t ∈ Icc a b, HasDerivWithinAt (φ x) (f (φ x t)) (Icc a b) t)
+    (hφU : ∀ t ∈ Icc a b, φ x₀ t ∈ U) (hM0 : M a = 1)
+    (hM : ∀ t ∈ Icc a b, HasDerivWithinAt M ((f' (φ x₀ t)).comp (M t)) (Icc a b) t)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ x in 𝓝 x₀, ∀ t ∈ Icc a b, ‖φ x t - φ x₀ t - M t (x - x₀)‖ ≤ ε * ‖x - x₀‖ := by
+  obtain ⟨h0, hφ0⟩ := hφ.self_of_nhds
+  have hφc : ContinuousOn (φ x₀) (Icc a b) := fun t ht => (hφ0 t ht).continuousWithinAt
+  have hK : IsCompact (φ x₀ '' Icc a b) := isCompact_Icc.image_of_continuousOn hφc
+  obtain ⟨r, hr, C, hlip, hCb, hdiff⟩ :=
+    exists_tube_bounds hU hK (fun _ ⟨t, ht, e⟩ => e ▸ hφU t ht) hf hf'
+  set E₁ := Real.exp (C * (b - a))
+  have hE₁ : 0 < E₁ := Real.exp_pos _
+  set G := gronwallBound 0 C 1 (b - a)
+  have hG : 0 ≤ G := by
+    have := gronwallBound_mono le_rfl zero_le_one C.2 (sub_nonneg.2 hab)
+    simpa [G, gronwallBound_x0] using this
+  set ε' := ε / (E₁ * G + 1)
+  have hε' : 0 < ε' := div_pos hε (by positivity)
+  obtain ⟨δ, hδ, hδr, hδf⟩ := hdiff ε' hε'
+  filter_upwards [hφ, ball_mem_nhds x₀ (div_pos hδ hE₁)] with x ⟨hxa, hx⟩ hxb
+  set η := ‖x - x₀‖
+  have hηE : η * E₁ < δ := by
+    rw [mem_ball, dist_eq_norm] at hxb; exact (lt_div_iff₀ hE₁).1 hxb
+  have hmem : ∀ t ∈ Icc a b, φ x₀ t ∈ φ x₀ '' Icc a b := fun t ht => ⟨t, ht, rfl⟩
+  have htube := dist_le_of_tube (fun t ht => (hlip _ (hmem t ht)).mono
+      (closedBall_subset_closedBall hδr)) hφ0 hx
+    (by rw [hxa, h0, dist_eq_norm]; exact hηE)
+  rw [hxa, h0, dist_eq_norm] at htube
+  have hdist : ∀ t ∈ Icc a b, ‖φ x t - φ x₀ t‖ ≤ η * E₁ := fun t ht => by
+    rw [← dist_eq_norm]
+    refine (htube t ht).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (norm_nonneg _))
+    exact mul_le_mul_of_nonneg_left (by linarith [ht.2]) C.2
+  -- the remainder `ρ t = φ x t - φ x₀ t - M t (x - x₀)`
+  set ρ : ℝ → E := fun t => φ x t - φ x₀ t - M t (x - x₀)
+  have hρ : ∀ t ∈ Icc a b, HasDerivWithinAt ρ
+      (f (φ x t) - f (φ x₀ t) - f' (φ x₀ t) (M t (x - x₀))) (Icc a b) t := fun t ht => by
+    have := ((hx t ht).sub (hφ0 t ht)).sub ((hM t ht).clm_apply (hasDerivWithinAt_const t _
+      (x - x₀)))
+    convert this using 1
+    simp
+  have hρb : ∀ t ∈ Ico a b, ‖f (φ x t) - f (φ x₀ t) - f' (φ x₀ t) (M t (x - x₀))‖ ≤
+      C * ‖ρ t‖ + ε' * (η * E₁) := fun t ht => by
+    have ht' := Ico_subset_Icc_self ht
+    have hsplit : f (φ x t) - f (φ x₀ t) - f' (φ x₀ t) (M t (x - x₀)) =
+        (f (φ x t) - f (φ x₀ t) - f' (φ x₀ t) (φ x t - φ x₀ t)) + f' (φ x₀ t) (ρ t) := by
+      simp only [ρ, map_sub]; abel
+    rw [hsplit]
+    have h1 := hδf _ (hmem t ht') (φ x t)
+      (mem_closedBall.2 (by rw [dist_eq_norm]; exact (hdist t ht').trans hηE.le))
+    have h2 : ‖f' (φ x₀ t) (ρ t)‖ ≤ C * ‖ρ t‖ :=
+      ((f' _).le_opNorm _).trans (mul_le_mul_of_nonneg_right (hCb _ (hmem t ht'))
+        (norm_nonneg _))
+    calc _ ≤ ‖f (φ x t) - f (φ x₀ t) - f' (φ x₀ t) (φ x t - φ x₀ t)‖ +
+          ‖f' (φ x₀ t) (ρ t)‖ := norm_add_le _ _
+      _ ≤ ε' * (η * E₁) + C * ‖ρ t‖ := add_le_add
+          (h1.trans (mul_le_mul_of_nonneg_left (hdist t ht') hε'.le)) h2
+      _ = _ := add_comm _ _
+  have hgr := norm_le_gronwallBound_of_norm_deriv_right_le (δ := 0)
+    (fun t ht => (hρ t ht).continuousWithinAt)
+    (fun t ht => (hρ t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsGE_of_mem ht))
+    (by simp [ρ, hxa, h0, hM0]) hρb
+  intro t ht
+  calc ‖ρ t‖ ≤ gronwallBound 0 C (ε' * (η * E₁)) (t - a) := hgr t ht
+    _ ≤ gronwallBound 0 C (ε' * (η * E₁)) (b - a) :=
+        gronwallBound_mono (ε := ε' * (η * E₁)) le_rfl (by positivity) C.2
+          (by linarith [ht.2])
+    _ = ε' * (η * E₁) * G := gronwallBound_zero_eq_mul _ _ _
+    _ ≤ ε * η := by
+        have hεG : ε' * (E₁ * G) ≤ ε := by
+          rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+          nlinarith [mul_nonneg hE₁.le hG]
+        nlinarith [norm_nonneg (x - x₀)]
+
+/-- **Derivative with respect to the initial point.** The time-`t` solution map
+`x ↦ φ x t` has derivative `M t` at `x₀`, where `M` solves the variational equation. -/
+theorem hasFDerivAt_of_variational (hab : a ≤ b) (hU : IsOpen U)
+    (hf : ∀ y ∈ U, HasFDerivAt f (f' y) y) (hf' : ContinuousOn f' U)
+    (hφ : ∀ᶠ x in 𝓝 x₀, φ x a = x ∧
+      ∀ t ∈ Icc a b, HasDerivWithinAt (φ x) (f (φ x t)) (Icc a b) t)
+    (hφU : ∀ t ∈ Icc a b, φ x₀ t ∈ U) (hM0 : M a = 1)
+    (hM : ∀ t ∈ Icc a b, HasDerivWithinAt M ((f' (φ x₀ t)).comp (M t)) (Icc a b) t)
+    {t : ℝ} (ht : t ∈ Icc a b) :
+    HasFDerivAt (fun x => φ x t) (M t) x₀ := by
+  rw [hasFDerivAt_iff_isLittleO, isLittleO_iff]
+  intro ε hε
+  filter_upwards [norm_sub_sub_le_of_variational hab hU hf hf' hφ hφU hM0 hM hε] with x hx
+  exact hx t ht
+
+/-- **Joint derivative.** For `a < t < b`, `(s, x) ↦ φ x s` has derivative
+`(σ, w) ↦ σ f(φ x₀ t) + M t w` at `(t, x₀)`. -/
+theorem hasFDerivAt_uncurry_of_variational (hab : a ≤ b) (hU : IsOpen U)
+    (hf : ∀ y ∈ U, HasFDerivAt f (f' y) y) (hf' : ContinuousOn f' U)
+    (hφ : ∀ᶠ x in 𝓝 x₀, φ x a = x ∧
+      ∀ t ∈ Icc a b, HasDerivWithinAt (φ x) (f (φ x t)) (Icc a b) t)
+    (hφU : ∀ t ∈ Icc a b, φ x₀ t ∈ U) (hM0 : M a = 1)
+    (hM : ∀ t ∈ Icc a b, HasDerivWithinAt M ((f' (φ x₀ t)).comp (M t)) (Icc a b) t)
+    {t : ℝ} (ht : t ∈ Ioo a b) :
+    HasFDerivAt (fun p : ℝ × E => φ p.2 p.1)
+      ((ContinuousLinearMap.fst ℝ ℝ E).smulRight (f (φ x₀ t)) +
+        (M t).comp (ContinuousLinearMap.snd ℝ ℝ E)) (t, x₀) := by
+  have hIcc : Icc a b ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
+  have hφt : HasDerivAt (φ x₀) (f (φ x₀ t)) t :=
+    ((hφ.self_of_nhds).2 t (Ioo_subset_Icc_self ht)).hasDerivAt hIcc
+  have hMc : ContinuousAt M t :=
+    ((hM t (Ioo_subset_Icc_self ht)).hasDerivAt hIcc).continuousAt
+  rw [hasFDerivAt_iff_isLittleO, isLittleO_iff]
+  intro ε hε
+  have hε3 : 0 < ε / 3 := by positivity
+  have h1 := norm_sub_sub_le_of_variational hab hU hf hf' hφ hφU hM0 hM hε3
+  have h2 := (hasDerivAt_iff_isLittleO.1 hφt).def hε3
+  have h3 : ∀ᶠ s in 𝓝 t, ‖M s - M t‖ ≤ ε / 3 := by
+    have := hMc.tendsto
+    rw [tendsto_iff_norm_sub_tendsto_zero] at this
+    filter_upwards [this.eventually (ge_mem_nhds hε3)] with s hs
+    simpa using hs
+  have hfst : Tendsto (fun p : ℝ × E => p.1) (𝓝 (t, x₀)) (𝓝 t) := continuous_fst.tendsto _
+  have hsnd : Tendsto (fun p : ℝ × E => p.2) (𝓝 (t, x₀)) (𝓝 x₀) := continuous_snd.tendsto _
+  filter_upwards [hsnd.eventually h1, hfst.eventually h2, hfst.eventually h3,
+    hfst.eventually hIcc] with p hp1 hp2 hp3 hp4
+  obtain ⟨s, x⟩ := p
+  simp only at hp1 hp2 hp3 hp4 ⊢
+  have hs : ‖s - t‖ ≤ ‖(s, x) - (t, x₀)‖ := by
+    rw [Prod.norm_def]; exact le_max_left _ _
+  have hx : ‖x - x₀‖ ≤ ‖(s, x) - (t, x₀)‖ := by
+    rw [Prod.norm_def]; exact le_max_right _ _
+  have hsplit : φ x s - φ x₀ t -
+      ((ContinuousLinearMap.fst ℝ ℝ E).smulRight (f (φ x₀ t)) +
+        (M t).comp (ContinuousLinearMap.snd ℝ ℝ E)) ((s, x) - (t, x₀)) =
+      (φ x s - φ x₀ s - M s (x - x₀)) + (M s - M t) (x - x₀) +
+        (φ x₀ s - φ x₀ t - (s - t) • f (φ x₀ t)) := by
+    simp only [Prod.mk_sub_mk, add_apply,
+      ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.coe_fst',
+      ContinuousLinearMap.coe_comp, Function.comp_apply, ContinuousLinearMap.coe_snd',
+      sub_apply]
+    abel
+  rw [hsplit]
+  calc _ ≤ ‖φ x s - φ x₀ s - M s (x - x₀)‖ + ‖(M s - M t) (x - x₀)‖ +
+        ‖φ x₀ s - φ x₀ t - (s - t) • f (φ x₀ t)‖ := norm_add₃_le
+    _ ≤ ε / 3 * ‖x - x₀‖ + ε / 3 * ‖x - x₀‖ + ε / 3 * ‖s - t‖ := by
+        gcongr
+        · exact hp1 s hp4
+        · exact ((M s - M t).le_opNorm _).trans
+            (mul_le_mul_of_nonneg_right hp3 (norm_nonneg _))
+    _ ≤ ε * ‖(s, x) - (t, x₀)‖ := by nlinarith
+
+/-- The variational equation along `φ x₀` has a solution on `[a, b]` with `M a = 1`. -/
+theorem exists_variational (hab : a ≤ b) (hf' : ContinuousOn f' U)
+    (hφc : ContinuousOn (φ x₀) (Icc a b)) (hφU : ∀ t ∈ Icc a b, φ x₀ t ∈ U) :
+    ∃ M : ℝ → E →L[ℝ] E, M a = 1 ∧
+      ∀ t ∈ Icc a b, HasDerivWithinAt M ((f' (φ x₀ t)).comp (M t)) (Icc a b) t := by
+  have hA : ContinuousOn (fun t => ContinuousLinearMap.compL ℝ E E E (f' (φ x₀ t)))
+      (Icc a b) :=
+    (ContinuousLinearMap.compL ℝ E E E).continuous.comp_continuousOn
+      (hf'.comp hφc hφU)
+  obtain ⟨M, h0, hM⟩ := exists_linearODE_solution hab hA 1
+  exact ⟨M, h0, hM⟩
+
+end Geomnum
