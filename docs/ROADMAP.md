@@ -7,7 +7,7 @@ Topology*; Hairer, Lubich, and Wanner, *Geometric Numerical Integration*;
 Leimkuhler and Reich, *Simulating Hamiltonian Dynamics*; Sanz-Serna and Calvo,
 *Numerical Hamiltonian Problems*.
 
-Three tiers, ordered by what Mathlib `v4.16.0` already supports.
+Three tiers, ordered by what Mathlib `v4.36.0` already supports.
 
 ## Layer 0: linear symplectic algebra and integration on phase space
 
@@ -38,9 +38,11 @@ Open:
 
 ## Layer 1: symplectic manifolds
 
-Gated on differential forms `Ω^k(M)` and the exterior derivative `d`, neither in
-Mathlib `v4.16.0`. The first task is contributing forms, `d`, and `d² = 0` to
-Mathlib, then building on them.
+Gated on differential forms `Ω^k(M)` and the exterior derivative `d` on
+manifolds. Mathlib `v4.36.0` has `d`, `d² = 0` and pullback only for forms on a
+normed space (`Mathlib/Analysis/Calculus/DifferentialForm`), and no wedge
+product of forms. The first task is contributing the manifold version to
+Mathlib, then building on it.
 
 - A symplectic form is closed and nondegenerate; the manifold has even dimension.
 - Darboux's theorem: locally every symplectic manifold is `(ℝ²ⁿ, ω₀)`.
