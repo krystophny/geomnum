@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Source guard: placeholders, root coverage and import boundary.
 
-Usage: check_sources.py [ROOT]   (exit 1 on any finding)
+Usage: check_sources.py [ROOT [LIBRARY]]   (exit 1 on any finding)
 """
 
 import os
 import re
 import sys
 
-LIBRARY = "Geomnum"
-# Mathlib and its own dependencies; downstream projects such as cred stay out.
-ALLOWED_IMPORT_ROOTS = {
-    "Init", "Lean", "Std", "Batteries", "Aesop", "Qq", "Mathlib", LIBRARY,
+# Mathlib and its own dependencies plus geomnum; downstream projects stay out.
+BASE_IMPORT_ROOTS = {
+    "Init", "Lean", "Std", "Batteries", "Aesop", "Qq", "Mathlib", "Geomnum",
 }
 PLACEHOLDER = re.compile(r"(?<![\w.'!?])(sorry|admit|axiom)(?![\w'!?])")
 
@@ -61,7 +60,8 @@ def imports(code):
     return re.findall(r"^import\s+([\w.]+)", code, re.MULTILINE)
 
 
-def check(root):
+def check(root, library="Geomnum"):
+    allowed = BASE_IMPORT_ROOTS | {library}
     findings = []
     codes = {}
     for rel in lean_files(root):
@@ -72,19 +72,19 @@ def check(root):
             line = code.count("\n", 0, m.start()) + 1
             findings.append(f"{rel}:{line}: {m.group(1)}")
         for mod in imports(code):
-            if mod.split(".")[0] not in ALLOWED_IMPORT_ROOTS:
+            if mod.split(".")[0] not in allowed:
                 findings.append(f"{rel}: imports {mod} outside the allowed roots")
-    root_imports = set(imports(codes.get(f"{LIBRARY}.lean", "")))
+    root_imports = set(imports(codes.get(f"{library}.lean", "")))
     for rel in codes:
-        if rel.startswith(f"{LIBRARY}/"):
+        if rel.startswith(f"{library}/"):
             mod = rel[: -len(".lean")].replace("/", ".")
             if mod not in root_imports:
-                findings.append(f"{rel}: not imported by {LIBRARY}.lean")
+                findings.append(f"{rel}: not imported by {library}.lean")
     return findings
 
 
 def main():
-    findings = check(sys.argv[1] if len(sys.argv) > 1 else ".")
+    findings = check(*sys.argv[1:3]) if len(sys.argv) > 1 else check(".")
     for finding in findings:
         print(finding)
     return 1 if findings else 0

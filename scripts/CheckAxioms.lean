@@ -1,24 +1,26 @@
 import Lean
 
-/-! Fails unless every `Geomnum` declaration depends only on Lean's three standard
-axioms. Catches `sorry` (`sorryAx`) and project axioms in the compiled library.
+/-! Fails unless every declaration of a library (default `Geomnum`) depends only on
+Lean's three standard axioms. Catches `sorry` (`sorryAx`) and project axioms in
+the compiled library.
 
-Run after `lake build`: `lake env lean --run scripts/CheckAxioms.lean` -/
+Run after `lake build`: `lake env lean --run scripts/CheckAxioms.lean [Library]` -/
 
 open Lean
 
 def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-def main : IO UInt32 := do
+def main (args : List String) : IO UInt32 := do
+  let lib := (args.head?.getD "Geomnum").toName
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := `Geomnum }] {}
+  let env ← importModules #[{ module := lib }] {}
   let mut checked := 0
   let mut bad : Array String := #[]
   for (name, _) in env.constants.map₁.toList do
     -- compiler stages such as `_cstage2` reference opaque specialisation constants
     if name.isInternal then continue
     let some idx := env.getModuleIdxFor? name | continue
-    unless (`Geomnum).isPrefixOf env.header.moduleNames[idx.toNat]! do continue
+    unless lib.isPrefixOf env.header.moduleNames[idx.toNat]! do continue
     checked := checked + 1
     let (axioms, _) ← (collectAxioms name : CoreM _).toIO
       { fileName := "CheckAxioms", fileMap := default } { env }

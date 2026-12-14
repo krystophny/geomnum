@@ -50,6 +50,14 @@ class CheckSourcesTest(unittest.TestCase):
         root = self.tree({"Geomnum.lean": ROOT, "Geomnum/A.lean": "import Cred.Core\n"})
         self.assertEqual(check(root), ["Geomnum/A.lean: imports Cred.Core outside the allowed roots"])
 
+    def test_paper_library_may_import_geomnum(self):
+        root = self.tree({
+            "Paper.lean": "import Paper.A\n",
+            "Paper/A.lean": "import Geomnum.Symplectic.Linear\n",
+            "Paper/B.lean": "theorem t : True := trivial\n",
+        })
+        self.assertEqual(check(root, "Paper"), ["Paper/B.lean: not imported by Paper.lean"])
+
 
 if __name__ == "__main__":
     unittest.main()
