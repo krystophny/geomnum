@@ -26,6 +26,8 @@ equation
 * `hasFDerivAt_uncurry_of_variational`: for `a < t < b`, `(s, x) ↦ φ x s` has
   derivative `(σ, w) ↦ σ f(φ x₀ t) + M t w` at `(t, x₀)`.
 
+* `variational_apply_field`: `M t (f (φ x₀ a)) = f (φ x₀ t)`, the flow carries its own
+  field.
 * `exists_variational`: `M` exists on `[a, b]` (from `exists_linearODE_solution`).
 
 The proof bounds the distance of
@@ -300,5 +302,35 @@ theorem exists_variational (hab : a ≤ b) (hf' : ContinuousOn f' U)
       (hf'.comp hφc hφU)
   obtain ⟨M, h0, hM⟩ := exists_linearODE_solution hab hA 1
   exact ⟨M, h0, hM⟩
+
+omit [FiniteDimensional ℝ E] in
+/-- A solution of the variational equation carries the field along the orbit:
+`M t (f (ψ a)) = f (ψ t)`. -/
+theorem variational_apply_field {ψ : ℝ → E} (hf : ∀ y ∈ U, HasFDerivAt f (f' y) y)
+    (hf' : ContinuousOn f' U)
+    (hψ : ∀ t ∈ Icc a b, HasDerivWithinAt ψ (f (ψ t)) (Icc a b) t)
+    (hψU : ∀ t ∈ Icc a b, ψ t ∈ U) (hM0 : M a = 1)
+    (hM : ∀ t ∈ Icc a b, HasDerivWithinAt M ((f' (ψ t)).comp (M t)) (Icc a b) t) :
+    ∀ t ∈ Icc a b, M t (f (ψ a)) = f (ψ t) := by
+  have hψc : ContinuousOn ψ (Icc a b) := fun t ht => (hψ t ht).continuousWithinAt
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hf'.comp hψc hψU)
+  set K : ℝ≥0 := ⟨max C 0, le_max_right _ _⟩
+  have h1 : ∀ t ∈ Icc a b, HasDerivWithinAt (fun t => M t (f (ψ a)))
+      (f' (ψ t) (M t (f (ψ a)))) (Icc a b) t := fun t ht => by
+    simpa using (hM t ht).clm_apply (hasDerivWithinAt_const t _ (f (ψ a)))
+  have h2 : ∀ t ∈ Icc a b, HasDerivWithinAt (fun t => f (ψ t)) (f' (ψ t) (f (ψ t)))
+      (Icc a b) t := fun t ht => (hf _ (hψU t ht)).comp_hasDerivWithinAt t (hψ t ht)
+  have hmono : ∀ {g g' : ℝ → E},
+      (∀ t ∈ Icc a b, HasDerivWithinAt g (g' t) (Icc a b) t) →
+      ∀ t ∈ Ico a b, HasDerivWithinAt g (g' t) (Ici t) t := fun hg t ht =>
+    (hg t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem ht)
+  refine fun t ht => ODE_solution_unique_of_mem_Icc_right (v := fun t => f' (ψ t))
+    (s := fun _ => univ) (K := K)
+    (fun t ht => ((f' (ψ t)).lipschitzWith.weaken (by
+      rw [← NNReal.coe_le_coe, coe_nnNorm]
+      exact (hC t (Ico_subset_Icc_self ht)).trans (le_max_left _ _))).lipschitzOnWith)
+    (fun t ht => (h1 t ht).continuousWithinAt) (hmono h1) (fun _ _ => mem_univ _)
+    (fun t ht => (h2 t ht).continuousWithinAt) (hmono h2) (fun _ _ => mem_univ _)
+    (by simp [hM0]) ht
 
 end Geomnum
