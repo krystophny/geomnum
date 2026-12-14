@@ -6,9 +6,7 @@ Symplectic geometry and structure-preserving numerics in Lean 4, on top of
 Mathlib. Crisp classical mathematics, machine-checked, zero `sorry`.
 
 The library stands alone: it depends on Mathlib only and never on any
-credence or many-valued logic. A separate project (`cred`) consumes geomnum
-and overlays a graded "how structure-preserving" status on its theorems; the
-dependency runs one way, geomnum to Mathlib, cred to geomnum.
+credence or many-valued logic.
 
 ## What is here now (Layer 0)
 
