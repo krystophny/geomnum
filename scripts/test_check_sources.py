@@ -58,6 +58,16 @@ class CheckSourcesTest(unittest.TestCase):
         })
         self.assertEqual(check(root, "Paper"), ["Paper/B.lean: not imported by Paper.lean"])
 
+    def test_exempt_challenge_keeps_other_checks(self):
+        files = {
+            "Paper.lean": "import Paper.A\n",
+            "Paper/A.lean": "theorem t : True := trivial\n",
+            "Challenge.lean": "import Mathlib\ntheorem c : True := by sorry\n",
+            "Other.lean": "theorem o : True := sorry\n",
+        }
+        root = self.tree(files)
+        self.assertEqual(check(root, "Paper", ("Challenge.lean",)), ["Other.lean:1: sorry"])
+
 
 if __name__ == "__main__":
     unittest.main()
