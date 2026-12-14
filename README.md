@@ -37,7 +37,7 @@ Planned results and what each needs from Mathlib are listed in
 
 ## Build and checks
 
-Lean and Mathlib `v4.16.0`.
+Lean and Mathlib `v4.36.0`.
 
 ```bash
 lake exe cache get

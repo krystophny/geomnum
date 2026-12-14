@@ -20,8 +20,9 @@ def main : IO UInt32 := do
     let some idx := env.getModuleIdxFor? name | continue
     unless (`Geomnum).isPrefixOf env.header.moduleNames[idx.toNat]! do continue
     checked := checked + 1
-    let (_, s) := ((CollectAxioms.collect name).run env).run {}
-    for ax in s.axioms do
+    let (axioms, _) ← (collectAxioms name : CoreM _).toIO
+      { fileName := "CheckAxioms", fileMap := default } { env }
+    for ax in axioms do
       unless standardAxioms.contains ax do
         bad := bad.push s!"{name} depends on {ax}"
   bad.forM IO.println
