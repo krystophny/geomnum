@@ -5,6 +5,7 @@ Authors: Christopher Albert
 -/
 import Geomnum.Flows.Presymplectic
 import Mathlib.Analysis.Calculus.FDeriv.Pi
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
@@ -38,6 +39,21 @@ noncomputable def jac (f : (ι → ℝ) → ι → ℝ) (y : ι → ℝ) : Matri
 
 theorem jac_mulVec (f : (ι → ℝ) → ι → ℝ) (y a : ι → ℝ) : jac f y *ᵥ a = fderiv ℝ f y a := by
   simp [jac, LinearMap.toMatrix'_mulVec]
+
+/-- Matrix entries of an operator solution of the variational equation solve the matrix
+variational equation. -/
+theorem hasDerivWithinAt_toMatrix' {f : (ι → ℝ) → ι → ℝ} {φ : ℝ → ι → ℝ}
+    {M : ℝ → (ι → ℝ) →L[ℝ] ι → ℝ} {s : Set ℝ} {t : ℝ}
+    (hM : HasDerivWithinAt M ((fderiv ℝ f (φ t)).comp (M t)) s t) (i j : ι) :
+    HasDerivWithinAt (fun t => LinearMap.toMatrix' (M t : (ι → ℝ) →ₗ[ℝ] ι → ℝ) i j)
+      ((jac f (φ t) * LinearMap.toMatrix' (M t : (ι → ℝ) →ₗ[ℝ] ι → ℝ)) i j) s t := by
+  have h := hasDerivWithinAt_pi.1 (hM.clm_apply (hasDerivWithinAt_const t s (Pi.single j 1))) i
+  have e : (jac f (φ t) * LinearMap.toMatrix' (M t : (ι → ℝ) →ₗ[ℝ] ι → ℝ)) i j =
+      fderiv ℝ f (φ t) (M t (Pi.single j 1)) i := by
+    rw [← jac_mulVec]
+    simp [Matrix.mul_apply, mulVec, dotProduct, LinearMap.toMatrix'_apply]
+  rw [e]
+  simpa [LinearMap.toMatrix'_apply] using h
 
 omit [DecidableEq ι] in
 /-- Pointwise core: `a ⬝ᵥ (dΩ (f x) *ᵥ b) + (Df a) ⬝ᵥ (Ω *ᵥ b) + a ⬝ᵥ (Ω *ᵥ Df b) = 0`. -/
@@ -120,8 +136,9 @@ theorem variational_preserves_matrix {Ω : (ι → ℝ) → Matrix ι ι ℝ} {f
     (hham : ∀ y ∈ U, ∀ v, f y ⬝ᵥ (Ω y *ᵥ v) = fderiv ℝ H y v)
     {φ : ℝ → ι → ℝ} {M : ℝ → Matrix ι ι ℝ} {t₀ t₁ : ℝ} (ht : t₀ ≤ t₁)
     (hφU : ∀ t ∈ Icc t₀ t₁, φ t ∈ U)
-    (hφ : ∀ t ∈ Icc t₀ t₁, HasDerivAt φ (f (φ t)) t)
-    (hM : ∀ t ∈ Icc t₀ t₁, ∀ i j, HasDerivAt (fun t => M t i j) ((jac f (φ t) * M t) i j) t) :
+    (hφ : ∀ t ∈ Icc t₀ t₁, HasDerivWithinAt φ (f (φ t)) (Icc t₀ t₁) t)
+    (hM : ∀ t ∈ Icc t₀ t₁, ∀ i j,
+      HasDerivWithinAt (fun t => M t i j) ((jac f (φ t) * M t) i j) (Icc t₀ t₁) t) :
     (M t₁)ᵀ * Ω (φ t₁) * M t₁ = (M t₀)ᵀ * Ω (φ t₀) * M t₀ := by
   ext p q
   set g : ℝ → ℝ := fun t => ∑ i, ∑ j, M t i p * (Ω (φ t) i j * M t j q)
@@ -130,14 +147,15 @@ theorem variational_preserves_matrix {Ω : (ι → ℝ) → Matrix ι ι ℝ} {f
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
   rw [hgeq, hgeq]
-  have hg : ∀ t ∈ Icc t₀ t₁, HasDerivAt g 0 t := fun t ht' => by
+  have hg : ∀ t ∈ Icc t₀ t₁, HasDerivWithinAt g 0 (Icc t₀ t₁) t := fun t ht' => by
     have hx := hφU t ht'
     set a : ι → ℝ := fun i => M t i p
     set b : ι → ℝ := fun j => M t j q
-    have hΩt : ∀ i j, HasDerivAt (fun t => Ω (φ t) i j) (dMat Ω (φ t) (f (φ t)) i j) t :=
-      fun i j => ((hΩ _ hx i j).hasFDerivAt).comp_hasDerivAt t (hφ t ht')
-    have hsum := HasDerivAt.fun_sum (u := Finset.univ) fun i _ =>
-      HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
+    have hΩt : ∀ i j, HasDerivWithinAt (fun t => Ω (φ t) i j) (dMat Ω (φ t) (f (φ t)) i j)
+        (Icc t₀ t₁) t :=
+      fun i j => ((hΩ _ hx i j).hasFDerivAt).comp_hasDerivWithinAt t (hφ t ht')
+    have hsum := HasDerivWithinAt.fun_sum (u := Finset.univ) fun i _ =>
+      HasDerivWithinAt.fun_sum (u := Finset.univ) fun j _ =>
         (hM t ht' i p).mul ((hΩt i j).mul (hM t ht' j q))
     refine hsum.congr_deriv ?_
     have core := lie_derivative_zero_matrix hU hx (hΩ _ hx) hanti (hclosed _ hx) (hf _ hx)
@@ -155,9 +173,9 @@ theorem variational_preserves_matrix {Ω : (ι → ℝ) → Matrix ι ι ℝ} {f
     simp only [a, b, dotProduct, mulVec, Finset.mul_sum, ← Finset.sum_add_distrib,
       Pi.mul_apply]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-  have hcont : ContinuousOn g (Icc t₀ t₁) := fun t ht' =>
-    (hg t ht').continuousAt.continuousWithinAt
+  have hcont : ContinuousOn g (Icc t₀ t₁) := fun t ht' => (hg t ht').continuousWithinAt
   exact constant_of_has_deriv_right_zero hcont
-    (fun t ht' => (hg t (Ico_subset_Icc_self ht')).hasDerivWithinAt) t₁ ⟨ht, le_rfl⟩
+    (fun t ht' => (hg t (Ico_subset_Icc_self ht')).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsGE_of_mem ht')) t₁ ⟨ht, le_rfl⟩
 
 end Geomnum
