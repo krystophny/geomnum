@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Source guard: placeholders, root coverage and import boundary.
 
-Usage: check_sources.py [ROOT [LIBRARY]]   (exit 1 on any finding)
+Usage: check_sources.py [ROOT [LIBRARY [EXEMPT ...]]]   (exit 1 on any finding)
+
+EXEMPT files skip the placeholder check only, e.g. a registry `Challenge.lean`
+whose statement deliberately ends in `sorry`.
 """
 
 import os
@@ -60,7 +63,7 @@ def imports(code):
     return re.findall(r"^import\s+([\w.]+)", code, re.MULTILINE)
 
 
-def check(root, library="Geomnum"):
+def check(root, library="Geomnum", exempt=()):
     allowed = BASE_IMPORT_ROOTS | {library}
     findings = []
     codes = {}
@@ -68,7 +71,7 @@ def check(root, library="Geomnum"):
         with open(os.path.join(root, rel), encoding="utf-8") as f:
             codes[rel] = strip_comments(f.read())
     for rel, code in codes.items():
-        for m in PLACEHOLDER.finditer(code):
+        for m in () if rel in exempt else PLACEHOLDER.finditer(code):
             line = code.count("\n", 0, m.start()) + 1
             findings.append(f"{rel}:{line}: {m.group(1)}")
         for mod in imports(code):
@@ -84,7 +87,9 @@ def check(root, library="Geomnum"):
 
 
 def main():
-    findings = check(*sys.argv[1:3]) if len(sys.argv) > 1 else check(".")
+    args = sys.argv[1:]
+    findings = check(args[0] if args else ".", args[1] if len(args) > 1 else "Geomnum",
+                     tuple(args[2:]))
     for finding in findings:
         print(finding)
     return 1 if findings else 0
