@@ -35,8 +35,9 @@ Scope, layers and order of further work are in [`PLAN.md`](PLAN.md).
 
 ## Dependencies
 
-geomnum depends on Mathlib only. Other Lean libraries may be read for ideas,
-and general results go upstream to Mathlib instead of entering as a dependency.
+geomnum depends on Mathlib only. Other Lean libraries may be read for ideas
+but do not enter as a dependency. General results that Mathlib lacks are
+proved in geomnum.
 Paper formalizations live in their own repositories that pin a geomnum release.
 An additional dependency there needs a reason, and such a repository runs the
 same axiom audit as below.

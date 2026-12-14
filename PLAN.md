@@ -12,8 +12,8 @@ discrete counterparts.
   `Geomnum/Examples/`.
 - A result from a paper lives in its own repository. That repository pins a
   tagged geomnum release, states the paper's theorem in one file and proves it
-  from geomnum. Lemmas that turn out to be general move back into geomnum, and
-  from there to Mathlib.
+  from geomnum. Lemmas that turn out to be general move into geomnum,
+  including general results that Mathlib lacks.
 - The next piece of general theory is chosen by the paper that needs it.
 - Work happens on open subsets $U \subseteq \mathbb{R}^n$ (or normed spaces)
   until Mathlib has differential forms on manifolds.
@@ -66,7 +66,7 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
 - Ge–Marsden: if every first integral is a function of $H$, an energy-preserving symplectic one-step map equals the exact flow at a time $\tau(h,H)$.
 - Backward error analysis with a modified Hamiltonian.
 
-**E. Flows.** Group law, variational equation, $\Phi_t^*\omega = \omega$, Liouville volume preservation, Noether correspondence. Cartan's formula for forms on normed spaces goes to Mathlib first.
+**E. Flows.** Group law, variational equation, $\Phi_t^*\omega = \omega$, Liouville volume preservation, Noether correspondence. Cartan's formula for forms on normed spaces.
 
 **F. Piecewise-smooth Hamiltonians.** $H$ continuous, smooth on both sides of a hypersurface with normal $n$, and the flow $f_\pm = J\nabla H_\pm$ crossing it transversally ($n^\top f_- \neq 0$). Continuity of $H$ gives $\nabla H_+ - \nabla H_- = \beta n$, so the derivative of the flow map jumps by the saltation matrix
 
