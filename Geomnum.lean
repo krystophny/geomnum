@@ -16,3 +16,4 @@ import Geomnum.Numerics.StageEquations
 import Geomnum.Flows.Presymplectic
 import Geomnum.Flows.PresymplecticMatrix
 import Geomnum.PiecewiseSmooth.CrossingDerivative
+import Geomnum.PiecewiseSmooth.Refraction
