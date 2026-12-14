@@ -32,6 +32,8 @@ equation
   Its derivative is continuous because nearby trajectories and solutions of the
   variational equation stay uniformly close (`eventually_norm_sub_le`,
   `eventually_norm_variational_sub_le`).
+* `exists_flow_family`: if `ψ` solves `ẏ = f(y)` on `[a, b]` inside `U`, solutions from
+  every `x` near `ψ a` exist on all of `[a, b]`, so the hypotheses above hold.
 * `exists_variational`: `M` exists on `[a, b]` (from `exists_linearODE_solution`).
 
 The proof bounds the distance of
@@ -503,6 +505,130 @@ theorem contDiffAt_uncurry_of_flow (hab : a ≤ b) (hU : IsOpen U)
     obtain ⟨hs, hx⟩ := hp
     exact hasFDerivAt_uncurry_of_variational hab hU hf hf' hx.1 hx.2 (hMx x hx).1
       (hMx x hx).2 hs
+
+omit [FiniteDimensional ℝ E] in
+/-- One Picard–Lindelöf step inside a ball where `f` is `C`-Lipschitz and bounded by `L`. -/
+theorem exists_solution_step [CompleteSpace E] {p y : E} {r : ℝ} {C L : ℝ≥0} {s c : ℝ}
+    (hsc : s ≤ c) (hr : 0 ≤ r) (hlip : LipschitzOnWith C f (closedBall p r))
+    (hL : ∀ z ∈ closedBall p r, ‖f z‖ ≤ L) (hy : dist y p ≤ r / 2) (hlen : L * (c - s) ≤ r / 2) :
+    ∃ β : ℝ → E, β s = y ∧ ∀ t ∈ Icc s c, HasDerivWithinAt β (f (β t)) (Icc s c) t := by
+  have hsub : closedBall y (r / 2) ⊆ closedBall p r := fun z hz => by
+    rw [mem_closedBall] at hz ⊢
+    linarith [dist_triangle z y p]
+  have hpl : IsPicardLindelof (fun _ => f) (⟨s, le_rfl, hsc⟩ : Icc s c) y ⟨r / 2, by positivity⟩ 0
+      L C := by
+    refine ⟨fun _ _ => hlip.mono hsub, fun _ _ => continuousOn_const,
+      fun _ _ z hz => hL z (hsub hz), ?_⟩
+    simp only [NNReal.coe_zero, sub_zero, sub_self, max_eq_left (sub_nonneg.2 hsc)]
+    exact hlen
+  exact hpl.exists_eq_forall_mem_Icc_hasDerivWithinAt₀
+
+/-- **Solutions near an orbit.** If `ψ` solves `ẏ = f(y)` on `[a, b]` inside `U`, then
+solutions from every `x` near `ψ a` exist on all of `[a, b]`. -/
+theorem eventually_exists_solution (hab : a ≤ b) (hU : IsOpen U)
+    (hf : ∀ y ∈ U, HasFDerivAt f (f' y) y) (hf' : ContinuousOn f' U) {ψ : ℝ → E}
+    (hψ : ∀ t ∈ Icc a b, HasDerivWithinAt ψ (f (ψ t)) (Icc a b) t)
+    (hψU : ∀ t ∈ Icc a b, ψ t ∈ U) :
+    ∀ᶠ x in 𝓝 (ψ a), ∃ γ : ℝ → E, γ a = x ∧
+      ∀ t ∈ Icc a b, HasDerivWithinAt γ (f (γ t)) (Icc a b) t := by
+  have hψc : ContinuousOn ψ (Icc a b) := fun t ht => (hψ t ht).continuousWithinAt
+  have hK : IsCompact (ψ '' Icc a b) := isCompact_Icc.image_of_continuousOn hψc
+  obtain ⟨r, hr, C, -, hlip, -, -⟩ :=
+    exists_tube_bounds hU hK (fun _ ⟨t, ht, e⟩ => e ▸ hψU t ht) hf hf'
+  obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (fun t ht => ((hf _ (hψU t ht)).continuousAt.comp_continuousWithinAt (hψc t ht)) :
+      ContinuousOn (fun t => f (ψ t)) (Icc a b))
+  set L : ℝ≥0 := ⟨max B 0 + C * r + 1, by positivity⟩
+  have hLpos : (0 : ℝ) < L := by show (0 : ℝ) < max B 0 + C * r + 1; positivity
+  have hmem : ∀ t ∈ Icc a b, ψ t ∈ ψ '' Icc a b := fun t ht => ⟨t, ht, rfl⟩
+  have hL : ∀ t ∈ Icc a b, ∀ z ∈ closedBall (ψ t) r, ‖f z‖ ≤ L := fun t ht z hz => by
+    have h1 := (hlip _ (hmem t ht)).norm_sub_le hz (mem_closedBall_self hr.le)
+    have h2 : ‖z - ψ t‖ ≤ r := by rw [← dist_eq_norm]; exact hz
+    show ‖f z‖ ≤ max B 0 + C * r + 1
+    have hb : ‖f (ψ t)‖ ≤ B := hB t ht
+    calc ‖f z‖ ≤ ‖f (ψ t)‖ + ‖f z - f (ψ t)‖ := norm_le_norm_add_norm_sub' _ _
+      _ ≤ max B 0 + C * r :=
+          add_le_add (hb.trans (le_max_left _ _)) (h1.trans (mul_le_mul_of_nonneg_left h2 C.2))
+      _ ≤ max B 0 + C * r + 1 := by linarith
+  set E₁ := Real.exp (C * (b - a))
+  have hE₁ : 0 < E₁ := Real.exp_pos _
+  filter_upwards [ball_mem_nhds (ψ a) (div_pos (half_pos hr) hE₁)] with x hx
+  have hηE : dist x (ψ a) * E₁ < r / 2 := by
+    rw [mem_ball] at hx; exact (lt_div_iff₀ hE₁).1 hx
+  -- steps of length `h` with `L h = r / 2`
+  set h : ℝ := r / (2 * L)
+  have hh : 0 < h := by positivity
+  have hLh : (L : ℝ) * h = r / 2 := by simp only [h]; field_simp
+  set e : ℕ → ℝ := fun n => min b (a + n * h)
+  have he0 : e 0 = a := by simp [e, hab]
+  have hae : ∀ n, a ≤ e n := fun n => le_min hab (by nlinarith [n.cast_nonneg (α := ℝ)])
+  have heb : ∀ n, e n ≤ b := fun n => min_le_left _ _
+  have hmono : ∀ n, e n ≤ e (n + 1) := fun n => min_le_min le_rfl (by push_cast; nlinarith)
+  have hstep : ∀ n, (L : ℝ) * (e (n + 1) - e n) ≤ r / 2 := fun n => by
+    have h2 : e (n + 1) - e n ≤ h := by
+      have h1 : e (n + 1) ≤ a + (n + 1) * h := by push_cast [e]; exact min_le_right _ _
+      rcases le_total b (a + n * h) with hb | hb
+      · have : e n = b := min_eq_left hb
+        linarith [heb (n + 1)]
+      · have : e n = a + n * h := min_eq_right hb
+        linarith
+    nlinarith [L.2]
+  -- a solution on `[a, s]` stays in the half tube
+  have htube : ∀ s ∈ Icc a b, ∀ γ : ℝ → E, γ a = x →
+      (∀ t ∈ Icc a s, HasDerivWithinAt γ (f (γ t)) (Icc a s) t) →
+      dist (γ s) (ψ s) ≤ r / 2 := fun s hs γ h0 hγ => by
+    have hsub : Icc a s ⊆ Icc a b := Icc_subset_Icc le_rfl hs.2
+    have hexp : Real.exp (C * (s - a)) ≤ E₁ :=
+      Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (by linarith [hs.2]) C.2)
+    have hd := dist_le_of_tube (a := a) (b := s) (r := r) (C := C)
+      (fun t ht => hlip _ (hmem t (hsub ht))) (fun t ht => (hψ t (hsub ht)).mono hsub) hγ
+      (by rw [h0]; nlinarith [dist_nonneg (x := x) (y := ψ a)]) s ⟨hs.1, le_rfl⟩
+    rw [h0] at hd
+    nlinarith [dist_nonneg (x := x) (y := ψ a)]
+  have hP : ∀ n : ℕ, ∃ γ : ℝ → E, γ a = x ∧
+      ∀ t ∈ Icc a (e n), HasDerivWithinAt γ (f (γ t)) (Icc a (e n)) t := by
+    intro n
+    induction n with
+    | zero =>
+      have hE1 : 1 ≤ E₁ := Real.one_le_exp (mul_nonneg C.2 (sub_nonneg.2 hab))
+      obtain ⟨γ, h0, hγ⟩ := exists_solution_step (y := x) (le_refl a) hr.le
+        (hlip _ (hmem a ⟨le_rfl, hab⟩)) (hL a ⟨le_rfl, hab⟩)
+        (by nlinarith [dist_nonneg (x := x) (y := ψ a)]) (by simp; positivity)
+      exact ⟨γ, h0, by rw [he0]; exact hγ⟩
+    | succ n ih =>
+      obtain ⟨γ, h0, hγ⟩ := ih
+      have hen : e n ∈ Icc a b := ⟨hae n, heb n⟩
+      obtain ⟨β, hβ0, hβ⟩ := exists_solution_step (hmono n) hr.le (hlip _ (hmem _ hen))
+        (hL _ hen) (htube _ hen γ h0 hγ) (hstep n)
+      refine ⟨fun t => if t ≤ e n then γ t else β t, by simp [hae n, h0], ?_⟩
+      exact glue_hasDerivWithinAt hγ hβ hβ0
+  obtain ⟨N, hN⟩ := exists_nat_gt ((b - a) / h)
+  have heN : e N = b := min_eq_left (by
+    have := (div_lt_iff₀ hh).1 hN
+    linarith)
+  obtain ⟨γ, h0, hγ⟩ := hP N
+  exact ⟨γ, h0, by rw [← heN]; exact hγ⟩
+
+/-- A family of solutions through the points near `ψ a` that contains `ψ` itself. -/
+theorem exists_flow_family (hab : a ≤ b) (hU : IsOpen U)
+    (hf : ∀ y ∈ U, HasFDerivAt f (f' y) y) (hf' : ContinuousOn f' U) {ψ : ℝ → E}
+    (hψ : ∀ t ∈ Icc a b, HasDerivWithinAt ψ (f (ψ t)) (Icc a b) t)
+    (hψU : ∀ t ∈ Icc a b, ψ t ∈ U) :
+    ∃ φ : E → ℝ → E, φ (ψ a) = ψ ∧ ∀ᶠ x in 𝓝 (ψ a), φ x a = x ∧
+      ∀ t ∈ Icc a b, HasDerivWithinAt (φ x) (f (φ x t)) (Icc a b) t := by
+  classical
+  set P : E → (ℝ → E) → Prop := fun x γ => γ a = x ∧
+    ∀ t ∈ Icc a b, HasDerivWithinAt γ (f (γ t)) (Icc a b) t
+  set φ : E → ℝ → E := fun x =>
+    if x = ψ a then ψ else if h : ∃ γ, P x γ then h.choose else ψ
+  refine ⟨φ, by simp [φ], ?_⟩
+  filter_upwards [eventually_exists_solution hab hU hf hf' hψ hψU] with x hx
+  by_cases hxa : x = ψ a
+  · subst hxa
+    have hφψ : φ (ψ a) = ψ := by simp [φ]
+    rw [hφψ]; exact ⟨rfl, hψ⟩
+  · have hx' : ∃ γ, P x γ := hx
+    simp only [φ, hxa, ite_false, hx', ↓reduceDIte]; exact hx'.choose_spec
 
 omit [FiniteDimensional ℝ E] in
 /-- A solution of the variational equation carries the field along the orbit:
