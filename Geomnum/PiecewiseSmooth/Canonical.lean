@@ -168,4 +168,65 @@ theorem canonical_chain_energy {P : Matrix ι ι ℝ} (hP : Pᵀ = -P)
       hagree i hik _ (hz i hik),
       energy_const hP (hH i) (hψ i hik) _ ⟨(hs i hik).1.le, (hs i hik).2.le⟩]
 
+omit [DecidableEq ι] in
+/-- A function invariant under translations along `e` has zero derivative along `e`. -/
+theorem fderiv_eq_zero_of_invariant {H : (ι → ℝ) → ℝ} {e z : ι → ℝ}
+    (hinv : ∀ y (r : ℝ), H (y + r • e) = H y) (hd : DifferentiableAt ℝ H z) :
+    fderiv ℝ H z e = 0 := by
+  have hl : HasDerivAt (fun r : ℝ => z + r • e) e 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const e).const_add z
+  have hH : HasFDerivAt H (fderiv ℝ H z) (z + (0 : ℝ) • e) := by simpa using hd.hasFDerivAt
+  have h1 := hH.comp_hasDerivAt (0 : ℝ) hl
+  have h0 : HasDerivAt (fun r : ℝ => H (z + r • e)) 0 0 := by
+    simp only [hinv]
+    exact hasDerivAt_const _ _
+  exact h1.unique h0
+
+/-- **Momentum of a cyclic coordinate.** If `H` is invariant under translations along `e`,
+then `μ(z) = (Ω e) ⬝ᵥ z` is constant along every orbit of `P ∇H`. -/
+theorem momentum_const {P Ω : Matrix ι ι ℝ} (hP : Pᵀ = -P) (hPΩ : P * Ω = 1)
+    {H : (ι → ℝ) → ℝ} (hH : ContDiff ℝ 2 H) {e : ι → ℝ}
+    (hinv : ∀ y (r : ℝ), H (y + r • e) = H y) {φ : ℝ → ι → ℝ} {L : ℝ}
+    (hφ : ∀ s ∈ Icc 0 L, HasDerivWithinAt φ (hamField P H (φ s)) (Icc 0 L) s) :
+    ∀ s ∈ Icc 0 L, (Ω *ᵥ e) ⬝ᵥ φ s = (Ω *ᵥ e) ⬝ᵥ φ 0 := by
+  have hd : ∀ s ∈ Icc 0 L, HasDerivWithinAt (fun s => (Ω *ᵥ e) ⬝ᵥ φ s) 0 (Icc 0 L) s :=
+    fun s hs => by
+      have h := (dotL (Ω *ᵥ e)).hasFDerivAt.comp_hasDerivWithinAt s (hφ s hs)
+      have h0 : dotL (Ω *ᵥ e) (hamField P H (φ s)) = 0 := by
+        have key := mulVec_dotProduct_neg_inv hP hPΩ (grad H (φ s)) e
+        rw [Matrix.neg_mulVec, dotProduct_neg, grad_dotProduct,
+          fderiv_eq_zero_of_invariant hinv ((hH.differentiable two_ne_zero) _)] at key
+        rw [dotL_apply, hamField, dotProduct_comm]
+        linarith
+      simp only [Function.comp_def, dotL_apply] at h
+      rwa [← dotL_apply, h0] at h
+  refine constant_of_has_deriv_right_zero (fun s hs => (hd s hs).continuousWithinAt) ?_
+  intro s hs
+  exact (hd s (Ico_subset_Icc_self hs)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem hs)
+
+/-- **Cyclic momentum through `k` faces.** If every cell Hamiltonian is invariant under
+translations along `e`, then `(Ω e) ⬝ᵥ z` at the start of every segment equals its value
+at the start. -/
+theorem canonical_chain_momentum {P Ω : Matrix ι ι ℝ} (hP : Pᵀ = -P) (hPΩ : P * Ω = 1)
+    {H : ℕ → (ι → ℝ) → ℝ} (k : ℕ) (hH : ∀ i, ContDiff ℝ 2 (H i)) {e : ι → ℝ}
+    (hinv : ∀ i, ∀ y (r : ℝ), H i (y + r • e) = H i y)
+    {ψ χ : ℕ → ℝ → ι → ℝ} {Lm Lp s t : ℕ → ℝ}
+    (hψ : ∀ i < k, ∀ τ ∈ Icc 0 (Lm i),
+      HasDerivWithinAt (ψ i) (hamField P (H i) (ψ i τ)) (Icc 0 (Lm i)) τ)
+    (hs : ∀ i < k, s i ∈ Ioo 0 (Lm i))
+    (hχ : ∀ i < k, ∀ τ ∈ Icc 0 (Lp i),
+      HasDerivWithinAt (χ i) (hamField P (H (i + 1)) (χ i τ)) (Icc 0 (Lp i)) τ)
+    (hχ0 : ∀ i < k, χ i 0 = ψ i (s i)) (ht : ∀ i < k, t i - s i ∈ Ioo 0 (Lp i))
+    (hnext : ∀ i < k, χ i (t i - s i) = ψ (i + 1) 0) :
+    ∀ i ≤ k, (Ω *ᵥ e) ⬝ᵥ ψ i 0 = (Ω *ᵥ e) ⬝ᵥ ψ 0 0 := by
+  intro i hi
+  induction i with
+  | zero => rfl
+  | succ i ih =>
+    have hik : i < k := by omega
+    rw [← ih (by omega), ← hnext i hik,
+      momentum_const hP hPΩ (hH (i + 1)) (hinv (i + 1)) (hχ i hik) _
+        (Ioo_subset_Icc_self (ht i hik)), hχ0 i hik,
+      momentum_const hP hPΩ (hH i) (hinv i) (hψ i hik) _ ⟨(hs i hik).1.le, (hs i hik).2.le⟩]
+
 end Geomnum
