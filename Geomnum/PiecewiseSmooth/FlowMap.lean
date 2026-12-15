@@ -152,6 +152,86 @@ theorem saltation_of_agree {P Ω : Matrix ι ι ℝ} (hP : Pᵀ = -P) (hΩP : Ω
   obtain ⟨β, hβ⟩ := exists_gradient_jump hn hagree hz hm hp
   exact saltation_canonical hP hΩP hPΩ hβ
 
+/-- **Flow map across a transversal face, given the flows.** `Φm x` and `Φp y` solve the
+two cell equations from every `x` near `z₀` and every `y` near the crossing point
+`z = Φm z₀ s₀`. The time-`t` flow map across the face has a derivative at `z₀` that carries
+`Ω₋` at `z₀` to `Ω₊` at the end point. -/
+theorem flowMap_preserves {fm fp : (ι → ℝ) → ι → ℝ}
+    {fm' fp' : (ι → ℝ) → (ι → ℝ) →L[ℝ] ι → ℝ} {Um Up : Set (ι → ℝ)}
+    {Ωm Ωp : (ι → ℝ) → Matrix ι ι ℝ} {n : ι → ℝ} {c : ℝ}
+    (hUm : IsOpen Um) (hfm : ∀ y ∈ Um, HasFDerivAt fm (fm' y) y) (hfm' : ContinuousOn fm' Um)
+    (hUp : IsOpen Up) (hfp : ∀ y ∈ Up, HasFDerivAt fp (fp' y) y) (hfp' : ContinuousOn fp' Up)
+    (hcm : PreservesAlong fm fm' Um Ωm) (hcp : PreservesAlong fp fp' Up Ωp)
+    {Φm Φp : (ι → ℝ) → ℝ → ι → ℝ} {z₀ : ι → ℝ} {Lm Lp s₀ t : ℝ}
+    (hΦm : ∀ᶠ x in 𝓝 z₀, Φm x 0 = x ∧ ∀ s ∈ Icc 0 Lm,
+      HasDerivWithinAt (Φm x) (fm (Φm x s)) (Icc 0 Lm) s)
+    (hlm : ∀ s ∈ Icc 0 Lm, Φm z₀ s ∈ Um)
+    (hs₀ : s₀ ∈ Ioo 0 Lm) (hz : n ⬝ᵥ Φm z₀ s₀ = c) (htrans : n ⬝ᵥ fm (Φm z₀ s₀) ≠ 0)
+    (hface : (saltation n (fm (Φm z₀ s₀)) (fp (Φm z₀ s₀)))ᵀ * Ωp (Φm z₀ s₀) *
+      saltation n (fm (Φm z₀ s₀)) (fp (Φm z₀ s₀)) = Ωm (Φm z₀ s₀))
+    (hΦp : ∀ᶠ y in 𝓝 (Φm z₀ s₀), Φp y 0 = y ∧ ∀ s ∈ Icc 0 Lp,
+      HasDerivWithinAt (Φp y) (fp (Φp y s)) (Icc 0 Lp) s)
+    (hlp : ∀ s ∈ Icc 0 Lp, Φp (Φm z₀ s₀) s ∈ Up)
+    (ht : t - s₀ ∈ Ioo 0 Lp) :
+    ∃ T : (ι → ℝ) → ℝ, T z₀ = s₀ ∧ ContDiffAt ℝ 1 T z₀ ∧
+      (∀ᶠ x in 𝓝 z₀, n ⬝ᵥ Φm x (T x) = c) ∧
+      ∃ D : (ι → ℝ) →L[ℝ] ι → ℝ,
+        HasFDerivAt (fun x => Φp (Φm x (T x)) (t - T x)) D z₀ ∧
+        (LinearMap.toMatrix' (D : (ι → ℝ) →ₗ[ℝ] ι → ℝ))ᵀ * Ωp (Φp (Φm z₀ s₀) (t - s₀)) *
+            LinearMap.toMatrix' (D : (ι → ℝ) →ₗ[ℝ] ι → ℝ) = Ωm z₀ := by
+  have hLm : 0 ≤ Lm := hs₀.1.le.trans hs₀.2.le
+  have hLp : 0 ≤ Lp := ht.1.le.trans ht.2.le
+  set z := Φm z₀ s₀
+  obtain ⟨h0m, hψm⟩ := hΦm.self_of_nhds
+  obtain ⟨h0p, hψp⟩ := hΦp.self_of_nhds
+  -- cell `-`: variational solution, joint derivative, `C¹`
+  obtain ⟨Mm, hMm0, hMm⟩ := exists_variational (φ := Φm) (x₀ := z₀) hLm hfm'
+    (fun s hs => (hψm s hs).continuousWithinAt) hlm
+  have hDm := hasFDerivAt_uncurry_of_variational hLm hUm hfm hfm' hΦm hlm hMm0 hMm hs₀
+  have hCm := contDiffAt_uncurry_of_flow hLm hUm hfm hfm' hΦm hlm hs₀
+  have hzs : Φm z₀ s₀ = z := rfl
+  have hDm1 : ((ContinuousLinearMap.fst ℝ ℝ (ι → ℝ)).smulRight (fm (Φm z₀ s₀)) +
+      (Mm s₀).comp (ContinuousLinearMap.snd ℝ ℝ (ι → ℝ))) (1, 0) = fm z := by simp [hzs]
+  -- the hitting time
+  obtain ⟨T, hT0, hTc, hhit⟩ := exists_hittingTime (Φm := fun p => Φm p.2 p.1)
+    (n := dotL n) (c := c) hCm (by rw [dotL_apply]; simpa [hzs] using hz)
+    (by rw [hDm.fderiv, hDm1, dotL_apply]; exact htrans)
+  -- cell `+`
+  obtain ⟨Mp, hMp0, hMp⟩ := exists_variational (φ := Φp) (x₀ := z) hLp hfp'
+    (fun s hs => (hψp s hs).continuousWithinAt) hlp
+  have hDp := hasFDerivAt_uncurry_of_variational hLp hUp hfp hfp' hΦp hlp hMp0 hMp ht
+  have htransport := variational_apply_field hfp hfp' hψp hlp hMp0 hMp (t - s₀)
+    (Ioo_subset_Icc_self ht)
+  rw [h0p] at htransport
+  -- the crossing
+  have hcross := hasFDerivAt_crossing (Φm := fun p => Φm p.2 p.1)
+    (Φp := fun p => Φp p.2 p.1) (T := T) (n := dotL n) (c := c) (t := t) (x₀ := z₀)
+    (fp := fp z) (by rw [hT0]; exact hDm) (by rw [hT0, hzs]; exact hDp)
+    (hTc.differentiableAt one_ne_zero).hasFDerivAt hhit
+    (by simp [htransport])
+    (by rw [hDm1, dotL_apply]; exact htrans)
+  refine ⟨T, hT0, hTc, hhit.mono fun x hx => by rwa [dotL_apply] at hx, _, hcross, ?_⟩
+  -- matrices
+  have hinr : ∀ (A : (ι → ℝ) →L[ℝ] ι → ℝ) (v : ι → ℝ),
+      ((ContinuousLinearMap.fst ℝ ℝ (ι → ℝ)).smulRight v +
+        A.comp (ContinuousLinearMap.snd ℝ ℝ (ι → ℝ))).comp
+        (ContinuousLinearMap.inr ℝ ℝ (ι → ℝ)) = A := fun A v => by
+    ext w; simp
+  rw [hDm1, hinr, hinr]
+  have hmat : ∀ A B : (ι → ℝ) →L[ℝ] ι → ℝ,
+      LinearMap.toMatrix' ((A.comp B : (ι → ℝ) →L[ℝ] ι → ℝ) : (ι → ℝ) →ₗ[ℝ] ι → ℝ) =
+      LinearMap.toMatrix' (A : (ι → ℝ) →ₗ[ℝ] ι → ℝ) *
+        LinearMap.toMatrix' (B : (ι → ℝ) →ₗ[ℝ] ι → ℝ) := fun A B =>
+    LinearMap.toMatrix'_comp _ _
+  rw [hmat, hmat, toMatrix'_saltationL, dotL_single]
+  have hcm' := hcm hlm hψm hMm0 hMm s₀ ⟨hs₀.1.le, hs₀.2.le⟩
+  have hcp' := hcp hlp hψp hMp0 hMp (t - s₀) (Ioo_subset_Icc_self ht)
+  rw [h0m, hzs] at hcm'
+  rw [h0p] at hcp'
+  have h := preserves_comp (preserves_comp hcm' hface) hcp'
+  simpa only [Matrix.mul_assoc] using h
+
+
 /-- **Flow map across a transversal face.** The time-`t` flow map across the face has a
 derivative at `z₀` that carries `Ω₋` at `z₀` to `Ω₊` at the end point, provided both cell
 flows preserve their forms and the saltation matrix at the crossing carries `Ω₊` to
@@ -193,55 +273,16 @@ theorem flowMap_preserves_of_orbits {fm fp : (ι → ℝ) → ι → ℝ}
   have hΦmz : ∀ s, Φm z₀ s = φm s := fun s => by rw [hΦm0]
   refine ⟨Φm, Φp, hΦm0, hΦpz, hΦm, hΦp, ?_⟩
   have hlm : ∀ s ∈ Icc 0 Lm, Φm z₀ s ∈ Um := fun s hs => by rw [hΦmz]; exact hφmU s hs
-  have hlp : ∀ s ∈ Icc 0 Lp, Φp z s ∈ Up := fun s hs => by rw [hΦpz]; exact hφpU s hs
-  obtain ⟨h0m, hψm⟩ := hΦm.self_of_nhds
-  obtain ⟨h0p, hψp⟩ := hΦp.self_of_nhds
-  -- cell `-`: variational solution, joint derivative, `C¹`
-  obtain ⟨Mm, hMm0, hMm⟩ := exists_variational (φ := Φm) (x₀ := z₀) hLm hfm'
-    (fun s hs => (hψm s hs).continuousWithinAt) hlm
-  have hDm := hasFDerivAt_uncurry_of_variational hLm hUm hfm hfm' hΦm hlm hMm0 hMm hs₀
-  have hCm := contDiffAt_uncurry_of_flow hLm hUm hfm hfm' hΦm hlm hs₀
-  have hzs : Φm z₀ s₀ = z := hΦmz s₀
-  have hDm1 : ((ContinuousLinearMap.fst ℝ ℝ (ι → ℝ)).smulRight (fm (Φm z₀ s₀)) +
-      (Mm s₀).comp (ContinuousLinearMap.snd ℝ ℝ (ι → ℝ))) (1, 0) = fm z := by simp [hzs]
-  -- the hitting time
-  obtain ⟨T, hT0, hTc, hhit⟩ := exists_hittingTime (Φm := fun p => Φm p.2 p.1)
-    (n := dotL n) (c := c) hCm (by rw [dotL_apply]; simpa [hzs] using hz)
-    (by rw [hDm.fderiv, hDm1, dotL_apply]; exact htrans)
-  -- cell `+`
-  obtain ⟨Mp, hMp0, hMp⟩ := exists_variational (φ := Φp) (x₀ := z) hLp hfp'
-    (fun s hs => (hψp s hs).continuousWithinAt) hlp
-  have hDp := hasFDerivAt_uncurry_of_variational hLp hUp hfp hfp' hΦp hlp hMp0 hMp ht
-  have htransport := variational_apply_field hfp hfp' hψp hlp hMp0 hMp (t - s₀)
-    (Ioo_subset_Icc_self ht)
-  rw [h0p] at htransport
-  -- the crossing
-  have hcross := hasFDerivAt_crossing (Φm := fun p => Φm p.2 p.1)
-    (Φp := fun p => Φp p.2 p.1) (T := T) (n := dotL n) (c := c) (t := t) (x₀ := z₀)
-    (fp := fp z) (by rw [hT0]; exact hDm) (by rw [hT0, hzs]; exact hDp)
-    (hTc.differentiableAt one_ne_zero).hasFDerivAt hhit
-    (by simp [htransport])
-    (by rw [hDm1, dotL_apply]; exact htrans)
-  refine ⟨T, hT0, hTc, hhit.mono fun x hx => by rwa [dotL_apply] at hx, _, hcross, ?_⟩
-  -- matrices
-  have hinr : ∀ (A : (ι → ℝ) →L[ℝ] ι → ℝ) (v : ι → ℝ),
-      ((ContinuousLinearMap.fst ℝ ℝ (ι → ℝ)).smulRight v +
-        A.comp (ContinuousLinearMap.snd ℝ ℝ (ι → ℝ))).comp
-        (ContinuousLinearMap.inr ℝ ℝ (ι → ℝ)) = A := fun A v => by
-    ext w; simp
-  rw [hDm1, hinr, hinr]
-  have hmat : ∀ A B : (ι → ℝ) →L[ℝ] ι → ℝ,
-      LinearMap.toMatrix' ((A.comp B : (ι → ℝ) →L[ℝ] ι → ℝ) : (ι → ℝ) →ₗ[ℝ] ι → ℝ) =
-      LinearMap.toMatrix' (A : (ι → ℝ) →ₗ[ℝ] ι → ℝ) *
-        LinearMap.toMatrix' (B : (ι → ℝ) →ₗ[ℝ] ι → ℝ) := fun A B =>
-    LinearMap.toMatrix'_comp _ _
-  rw [hmat, hmat, toMatrix'_saltationL, dotL_single]
-  have hcm' := hcm hlm hψm hMm0 hMm s₀ ⟨hs₀.1.le, hs₀.2.le⟩
-  have hcp' := hcp hlp hψp hMp0 hMp (t - s₀) (Ioo_subset_Icc_self ht)
-  rw [h0m, hzs] at hcm'
-  rw [h0p, hΦpz] at hcp'
-  have h := preserves_comp (preserves_comp hcm' hface) hcp'
-  simpa only [Matrix.mul_assoc] using h
+  have hlp : ∀ s ∈ Icc 0 Lp, Φp (Φm z₀ s₀) s ∈ Up := fun s hs => by
+    rw [hΦmz, hΦpz]; exact hφpU s hs
+  have hΦp' : ∀ᶠ y in 𝓝 (Φm z₀ s₀), Φp y 0 = y ∧ ∀ s ∈ Icc 0 Lp,
+      HasDerivWithinAt (Φp y) (fp (Φp y s)) (Icc 0 Lp) s := by rw [hΦmz]; exact hΦp
+  obtain ⟨T, hT0, hTc, hhit, D, hD, hW⟩ := flowMap_preserves (n := n) (c := c) hUm hfm hfm' hUp
+    hfp hfp' hcm hcp hΦm hlm hs₀ (by rw [hΦmz]; exact hz) (by rw [hΦmz]; exact htrans)
+    (by rw [hΦmz]; exact hface) hΦp' hlp ht
+  refine ⟨T, hT0, hTc, hhit, D, hD, ?_⟩
+  rw [hΦmz, hΦpz] at hW
+  exact hW
 
 /-- The composition `g (k-1) ∘ ⋯ ∘ g 0`. -/
 def chainMap {α : Type*} (g : ℕ → α → α) : ℕ → α → α

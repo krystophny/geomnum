@@ -143,6 +143,37 @@ theorem canonical_chain_preserves {P Ω : Matrix ι ι ℝ} (hP : Pᵀ = -P) (hP
       ((hH i).differentiable two_ne_zero _) ((hH (i + 1)).differentiable two_ne_zero _))
     hχ (fun _ _ _ _ => mem_univ _) hχ0 ht hnext
 
+/-- **One face with global flows.** For `C²` Hamiltonians `H₋`, `H₊` that agree on the face
+`n ⬝ᵥ x = c`, global flows `Φ±` of `P ∇H±` and an orbit that meets the face transversally
+at time `s₀ > 0`, the hitting time `T` is `C¹` and the time-`t` flow map
+`x ↦ Φ₊ (Φ₋ x (T x)) (t - T x)`, `t > s₀`, has a derivative `D` with `Dᵀ Ω D = Ω`. -/
+theorem canonical_flowMap_preserves {P Ω : Matrix ι ι ℝ} (hP : Pᵀ = -P) (hPΩ : P * Ω = 1)
+    {Hm Hp : (ι → ℝ) → ℝ} (hHm : ContDiff ℝ 2 Hm) (hHp : ContDiff ℝ 2 Hp) {n : ι → ℝ} {c : ℝ}
+    (hn : n ≠ 0) (hagree : ∀ x, n ⬝ᵥ x = c → Hp x = Hm x)
+    {Φm Φp : (ι → ℝ) → ℝ → ι → ℝ}
+    (hΦm : ∀ x s, HasDerivAt (Φm x) (hamField P Hm (Φm x s)) s) (hΦm0 : ∀ x, Φm x 0 = x)
+    (hΦp : ∀ y s, HasDerivAt (Φp y) (hamField P Hp (Φp y s)) s) (hΦp0 : ∀ y, Φp y 0 = y)
+    {z₀ : ι → ℝ} {s₀ t : ℝ} (hs₀ : 0 < s₀) (hst : s₀ < t) (hz : n ⬝ᵥ Φm z₀ s₀ = c)
+    (htrans : n ⬝ᵥ hamField P Hm (Φm z₀ s₀) ≠ 0) :
+    ∃ T : (ι → ℝ) → ℝ, T z₀ = s₀ ∧ ContDiffAt ℝ 1 T z₀ ∧
+      (∀ᶠ x in 𝓝 z₀, n ⬝ᵥ Φm x (T x) = c) ∧
+      ∃ D : (ι → ℝ) →L[ℝ] ι → ℝ,
+        HasFDerivAt (fun x => Φp (Φm x (T x)) (t - T x)) D z₀ ∧
+        (LinearMap.toMatrix' (D : (ι → ℝ) →ₗ[ℝ] ι → ℝ))ᵀ * Ω *
+            LinearMap.toMatrix' (D : (ι → ℝ) →ₗ[ℝ] ι → ℝ) = Ω := by
+  have hΩP : Ω * P = 1 := mul_eq_one_comm.mp hPΩ
+  exact flowMap_preserves (Ωm := fun _ => Ω) (Ωp := fun _ => Ω) (Lm := s₀ + 1)
+    (Lp := t - s₀ + 1) isOpen_univ (fun y _ => hasFDerivAt_hamField P hHm y)
+    (continuous_fderiv_hamField P hHm).continuousOn isOpen_univ
+    (fun y _ => hasFDerivAt_hamField P hHp y) (continuous_fderiv_hamField P hHp).continuousOn
+    (hamField_preservesAlong hP hPΩ hHm) (hamField_preservesAlong hP hPΩ hHp)
+    (Eventually.of_forall fun x => ⟨hΦm0 x, fun s _ => (hΦm x s).hasDerivWithinAt⟩)
+    (fun _ _ => mem_univ _) ⟨hs₀, by linarith⟩ hz htrans
+    (saltation_of_agree hP hΩP hPΩ hn hagree hz ((hHm.differentiable two_ne_zero) _)
+      ((hHp.differentiable two_ne_zero) _))
+    (Eventually.of_forall fun y => ⟨hΦp0 y, fun s _ => (hΦp y s).hasDerivWithinAt⟩)
+    (fun _ _ => mem_univ _) ⟨by linarith, by linarith⟩
+
 /-- **Energy through `k` faces.** Along the same orbit the energy at the start of every
 segment equals the energy at the start. -/
 theorem canonical_chain_energy {P : Matrix ι ι ℝ} (hP : Pᵀ = -P)
