@@ -74,6 +74,13 @@ $$S = I + \frac{(f_+ - f_-)\,n^\top}{n^\top f_-} = I + \alpha\,J n n^\top, \qqua
 
 and $S^\top J S = J$ because $n^\top J n = 0$.
 
+For any two cell flows that preserve matrix forms $\Omega_\pm$ and a saltation
+matrix with $S^\top\Omega_+S = \Omega_-$ at the crossing, the time-$t$ flow
+map across the face carries $\Omega_-$ to $\Omega_+$
+(`flowMap_preserves_of_orbits`), and so does the composition over a finite
+sequence of faces (`chain_preserves_of_orbits`). Transversal crossings do not
+accumulate in a compact time interval (`finite_crossings`).
+
 **G. Semi-discrete PDEs.** A discrete de Rham complex: matrices for grad, curl and div with $\mathrm{curl}\circ\mathrm{grad} = 0$ and $\mathrm{div}\circ\mathrm{curl} = 0$. Poisson systems $\dot x = P(x)\nabla H$ built on it, such as particle-in-cell Vlasov–Maxwell, where the discrete Gauss law is a Casimir of $P$. Metric terms $G\nabla S$ for collisions, with conservation of particle number, momentum and energy and the H-theorem.
 
 **H. Discrete phase spaces and quantization.** For odd $N$ and prime $p$:
