@@ -79,7 +79,10 @@ matrix with $S^\top\Omega_+S = \Omega_-$ at the crossing, the time-$t$ flow
 map across the face carries $\Omega_-$ to $\Omega_+$
 (`flowMap_preserves_of_orbits`), and so does the composition over a finite
 sequence of faces (`chain_preserves_of_orbits`). Transversal crossings do not
-accumulate in a compact time interval (`finite_crossings`).
+accumulate in a compact time interval (`finite_crossings`). For $f = P\nabla H$
+with constant $P = \Omega^{-1}$ and $C^2$ Hamiltonians that agree on the faces,
+the chain preserves $\Omega$ and $H$ (`canonical_chain_preserves`,
+`canonical_chain_energy`).
 
 **G. Semi-discrete PDEs.** A discrete de Rham complex: matrices for grad, curl and div with $\mathrm{curl}\circ\mathrm{grad} = 0$ and $\mathrm{div}\circ\mathrm{curl} = 0$. Poisson systems $\dot x = P(x)\nabla H$ built on it, such as particle-in-cell Vlasov–Maxwell, where the discrete Gauss law is a Casimir of $P$. Metric terms $G\nabla S$ for collisions, with conservation of particle number, momentum and energy and the H-theorem.
 
