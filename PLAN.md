@@ -83,7 +83,9 @@ accumulate in a compact time interval (`finite_crossings`). For $f = P\nabla H$
 with constant $P = \Omega^{-1}$ and $C^2$ Hamiltonians that agree on the faces,
 the chain preserves $\Omega$ and $H$ (`canonical_chain_preserves`,
 `canonical_chain_energy`), and so is the momentum $(\Omega e)\cdot z$ of a
-cyclic direction $e$ (`canonical_chain_momentum`).
+cyclic direction $e$ (`canonical_chain_momentum`). Orbits of a differentiable
+flow through an affine subspace of codimension two, such as an edge, a vertex
+or the tangential points of a face, form a null set (`flowOut_null`).
 
 **G. Semi-discrete PDEs.** A discrete de Rham complex: matrices for grad, curl and div with $\mathrm{curl}\circ\mathrm{grad} = 0$ and $\mathrm{div}\circ\mathrm{curl} = 0$. Poisson systems $\dot x = P(x)\nabla H$ built on it, such as particle-in-cell Vlasov–Maxwell, where the discrete Gauss law is a Casimir of $P$. Metric terms $G\nabla S$ for collisions, with conservation of particle number, momentum and energy and the H-theorem.
 
