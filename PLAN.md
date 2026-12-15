@@ -92,6 +92,11 @@ the chain preserves $\Omega$ and $H$ (`canonical_chain_preserves`,
 cyclic direction $e$ (`canonical_chain_momentum`). Orbits of a differentiable
 flow through an affine subspace of codimension two, such as an edge, a vertex
 or the tangential points of a face, form a null set (`flowOut_null`).
+For countably many cells with global $C^1$ flows, the initial points of all
+piecewise orbits that reach such a subspace after finitely many transversal
+crossings form a null set (`exceptional_null`): near each such orbit the
+crossing times are $C^1$ functions of the end point (implicit function
+theorem), and a countable subcover of the chain parameters finishes the proof.
 
 **G. Semi-discrete PDEs.** A discrete de Rham complex: matrices for grad, curl and div with $\mathrm{curl}\circ\mathrm{grad} = 0$ and $\mathrm{div}\circ\mathrm{curl} = 0$. Poisson systems $\dot x = P(x)\nabla H$ built on it, such as particle-in-cell Vlasov–Maxwell, where the discrete Gauss law is a Casimir of $P$. Metric terms $G\nabla S$ for collisions, with conservation of particle number, momentum and energy and the H-theorem.
 
