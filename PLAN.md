@@ -68,6 +68,12 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
 
 **E. Flows.** Group law, variational equation, $\Phi_t^*\omega = \omega$, Liouville volume preservation, Noether correspondence. Cartan's formula for forms on normed spaces.
 
+The truncated series $T_K$ of $\dot z = az + b$ deviates from the solution by
+at most $\tau^{K+1}/K!\,\|a^K\|\,\|az_0+b\|\,e^{\|a\|\tau}$
+(`taylor_error`). For $a = a_0 + a_1$ with $a_0^2 = 0$ every two orders cost
+one factor $\|a_1\|$: $\|a^{2m}\| \le (\|a_1\|(2\|a_0\|+\|a_1\|))^m$
+(`taylor_error_even`, `taylor_error_odd`).
+
 **F. Piecewise-smooth Hamiltonians.** $H$ continuous, smooth on both sides of a hypersurface with normal $n$, and the flow $f_\pm = J\nabla H_\pm$ crossing it transversally ($n^\top f_- \neq 0$). Continuity of $H$ gives $\nabla H_+ - \nabla H_- = \beta n$, so the derivative of the flow map jumps by the saltation matrix
 
 $$S = I + \frac{(f_+ - f_-)\,n^\top}{n^\top f_-} = I + \alpha\,J n n^\top, \qquad \alpha = \frac{\beta}{n^\top f_-},$$
