@@ -23,3 +23,4 @@ import Geomnum.PiecewiseSmooth.FlowMap
 import Geomnum.PiecewiseSmooth.Canonical
 import Geomnum.PiecewiseSmooth.NullSet
 import Geomnum.Flows.TruncatedSeries
+import Geomnum.PiecewiseSmooth.ExceptionalSet
