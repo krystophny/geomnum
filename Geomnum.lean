@@ -20,3 +20,4 @@ import Geomnum.Flows.PresymplecticMatrix
 import Geomnum.PiecewiseSmooth.CrossingDerivative
 import Geomnum.PiecewiseSmooth.Refraction
 import Geomnum.PiecewiseSmooth.FlowMap
+import Geomnum.PiecewiseSmooth.Canonical
