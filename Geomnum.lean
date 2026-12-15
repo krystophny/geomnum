@@ -22,3 +22,4 @@ import Geomnum.PiecewiseSmooth.Refraction
 import Geomnum.PiecewiseSmooth.FlowMap
 import Geomnum.PiecewiseSmooth.Canonical
 import Geomnum.PiecewiseSmooth.NullSet
+import Geomnum.Flows.TruncatedSeries
