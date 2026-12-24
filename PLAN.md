@@ -125,6 +125,13 @@ definite $N$, $M$ has exactly one solution (`exists_unique_weak`), and Galerkin 
 quasi-optimal (`cea`). For $M = 0$ see `kernel_iff`, `solvable_iff_of_finiteDimensional` and
 the Dirichlet problem `exists_unique_dirichlet`.
 
+On a conforming triangular `Mesh` of a planar $\Omega$, piecewise $C^1$ fields whose traces
+agree across the interior edges lie in the graph space (`glue_isWeak`), and Green's formula
+holds with the boundary edges only (`sum_green`). The lowest-order Lagrange, Nédélec and
+Raviart–Thomas elements are conforming (`lagrange_isWeak`, `nedelec_isWeak`,
+`raviartThomas_isWeak`), their sequence is exact on a mesh without holes (`exact_of_disk`),
+and interpolation by edge circulations commutes with grad and curl (`circ_grad`, `sum_circ`).
+
 **H. Discrete phase spaces and quantization.** For odd $N$ and prime $p$:
 
 - $\mathbb{Z}_N^{2n}$ with $\langle x,y\rangle = x^\top J y \bmod N$, $\tau = e^{2\pi i/N}$ and Weyl–Heisenberg operators with $W(x)W(y) = \tau^{2^{-1}\langle x,y\rangle}\,W(x+y)$.

@@ -40,3 +40,7 @@ import Geomnum.Dynamics.InvariantTorus
 import Geomnum.WeakForms.Operator
 import Geomnum.WeakForms.Coercive
 import Geomnum.WeakForms.DeRham
+import Geomnum.WeakForms.Triangle
+import Geomnum.WeakForms.Mesh
+import Geomnum.WeakForms.Elements
+import Geomnum.Examples.SquareMesh
