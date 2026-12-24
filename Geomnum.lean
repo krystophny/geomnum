@@ -79,3 +79,4 @@ import Geomnum.Numerics.MidpointCriterion
 import Geomnum.Numerics.MidpointOscillator
 import Geomnum.Numerics.StepResonance
 import Geomnum.Numerics.MidpointPerturbation
+import Geomnum.Dynamics.StripCohomology
