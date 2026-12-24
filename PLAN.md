@@ -85,6 +85,11 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   numerical orbit (`modEnergyAt_step`, `defect_bound`). For real-analytic $f$ and $M \approx \kappa/|h|$ the
   drift is exponentially small, $|H(u_n) - H(u_0)| \le C|h|^p + Cn\,e^{-\kappa/|h|}$
   (`energy_exponential_one`, `energy_exponential_two`).
+- Remainders with constants that do not depend on the function: second central differences
+  (`norm_central_difference_le`), central differences of curves (`norm_symm_sub_le`,
+  `norm_symm_add_le`), derivatives of $g\circ f$ (`exists_iteratedFDeriv_comp_bound`), and the
+  implicit Gronwall inequality $a_{k+1} \le a_k + \lambda(a_{k+1}+a_k) + \eta$, $\lambda\le 1/2$
+  (`implicit_gronwall`).
 - A real-analytic function on $\mathbb{R}^n$ extends locally to a holomorphic one on
   $\mathbb{C}^n$ (`exists_complex_extension`).
 
