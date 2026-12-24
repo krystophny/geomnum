@@ -139,6 +139,9 @@ $y(a) \mapsto y(b)$ is an increasing bijection of $\mathbb{R}$
 If $F(t,y)$ is only continuous in $t$ and $C^1$ in $y$ with a derivative
 continuous in $(t,y)$, the solution at every $t \in [a,b]$, end points included,
 is $C^1$ in the initial point and in parameters (`contDiffAt_of_timeC1`).
+On a Banach space the solution of $\dot y = g(y)$ is $C^n$ jointly in time, initial point and
+parameters if $g$ is $C^n$, for every $1\le n\le\omega$ including real-analytic, up to the end points of
+the time interval (`contDiffOn_flow`).
 An orbit of a planar system with a first integral $H$ that stays in a compact set
 with $f \neq 0$ and $dH \neq 0$ is periodic. On a cylinder it is periodic up to a
 deck translation (`ClosedOrbit.exists_period`).
