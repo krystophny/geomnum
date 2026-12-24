@@ -204,6 +204,7 @@ solvable on a mesh without holes (`Mesh.exists_unique_gauged`).
 - Reversible maps $T\rho T = \rho$: averages of observables with $f\circ\rho = -f$ vanish on $\rho$-symmetric invariant sets (`UniquelyErgodicOn.tendsto_average_odd`, `ae_tendsto_average_odd`).
 - A periodic orbit is uniquely ergodic, with the mean of its point masses as invariant measure (`uniquelyErgodicOn_periodicOrbit`).
 - Diophantine rotations of the torus: the sums $\sum_{k<n}(g - \int g)(x + k\omega)$ stay bounded for $g \in C^n$ with $n > \nu + d$ (`Diophantine.exists_solution`, example `diophantine_sqrt_two`), also along an invariant torus of a map that carries such a rotation (`abs_sum_invariantTorus_le`).
+- Nearly odd observables: if $|g(a-y)+g(y)| \le \varepsilon$ on the torus, then $|\langle g\rangle| \le \varepsilon/2$, and the sums along a sequence within $\eta$ of $g(y + k\omega)$ are at most $N(\eta + \varepsilon/2)$ plus a constant (`abs_torusMean_le_of_near_odd`, `abs_sum_le_of_near_quasiperiodic`).
 
 ## Priority: SIMPLE, GORILLA and MEPHIT
 
