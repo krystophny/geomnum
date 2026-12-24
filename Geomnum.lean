@@ -45,3 +45,5 @@ import Geomnum.WeakForms.Mesh
 import Geomnum.WeakForms.Elements
 import Geomnum.Examples.SquareMesh
 import Geomnum.Analysis.CutOff
+import Geomnum.Flows.PeriodicLinear
+import Geomnum.Numerics.PowerBound
