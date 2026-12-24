@@ -159,6 +159,9 @@ On meshes with edges of length at most $h$ and a fixed shape constant, the inter
 errors for $C^2$ fields are $O(h)$ in $H(\mathrm{curl})$ and $H^1$ (`norm_sub_nedelecPair_le`,
 `norm_sub_lagrangePair_le`), and $O(h^2)$ for the values of Lagrange functions
 (`lagrange_interp`). Céa's estimate carries the order over to Galerkin solutions.
+Modulo gradients every Nédélec field has one representative that vanishes on a spanning tree
+of the edges (`Mesh.exists_unique_gauge`), and the curl–curl system on the cotree is uniquely
+solvable on a mesh without holes (`Mesh.exists_unique_gauged`).
 
 **H. Discrete phase spaces and quantization.** For odd $N$ and prime $p$:
 

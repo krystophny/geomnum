@@ -46,6 +46,7 @@ import Geomnum.WeakForms.Mesh
 import Geomnum.WeakForms.Elements
 import Geomnum.WeakForms.Interpolation
 import Geomnum.WeakForms.Convergence
+import Geomnum.WeakForms.TreeGauge
 import Geomnum.Examples.SquareMesh
 import Geomnum.Analysis.CutOff
 import Geomnum.Analysis.UniformRemainder
