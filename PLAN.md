@@ -104,6 +104,9 @@ $y(a) \mapsto y(b)$ is an increasing bijection of $\mathbb{R}$
 If $F(t,y)$ is only continuous in $t$ and $C^1$ in $y$ with a derivative
 continuous in $(t,y)$, the solution at every $t \in [a,b]$, end points included,
 is $C^1$ in the initial point and in parameters (`contDiffAt_of_timeC1`).
+An orbit of a planar system with a first integral $H$ that stays in a compact set
+with $f \neq 0$ and $dH \neq 0$ is periodic. On a cylinder it is periodic up to a
+deck translation (`ClosedOrbit.exists_period`).
 
 **F. Piecewise-smooth Hamiltonians.** $H$ continuous, smooth on both sides of a hypersurface with normal $n$, and the flow $f_\pm = J\nabla H_\pm$ crossing it transversally ($n^\top f_- \neq 0$). Continuity of $H$ gives $\nabla H_+ - \nabla H_- = \beta n$, so the derivative of the flow map jumps by the saltation matrix
 
