@@ -76,6 +76,11 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
 - Cohomological equation $g(z+\tau) - g(z) = f(z)$ on the strip $|\mathrm{Im}\,z| < \rho$ for
   holomorphic periodic $f$ with mean zero: a solution bounded by $4\nu!\,|f|/(\sigma\delta^{\nu+1})$ on the
   strip of width $\rho-\delta$ if $|e^{2\pi i k\tau} - 1| \ge \sigma|k|^{-\nu}$ (`exists_strip_solution`).
+- Moser's twist theorem in a posteriori form (`exists_invariant_curve`, circles of the annulus
+  `exists_invariant_circle`, proof in `docs/twist-theorem.md`): a curve with $F(K(\theta)) = K(\theta+\tau) + O(h\varepsilon)$,
+  mean shear per step at least $h/M$ and $|e^{2\pi i k\tau} - 1| \ge (h/M)|k|^{-\nu}$ has an invariant
+  curve within $C\varepsilon$, for real-analytic exact symplectic $F$ with $|DF - 1| \le hM$. $C$ and the
+  bound on $\varepsilon$ do not depend on $h$.
 - Step criterion of the implicit midpoint rule for a field with Lipschitz constant $L$: the bound
   $|h|L < 2$ is sharp, and the fixed-point iteration converges with the ratio $|h|L/2$. Newton's method converges
   quadratically for $|h|L_2|y_0 - m| < 2(2 - |h|L)$ (`Numerics.MidpointCriterion`). At an elliptic
