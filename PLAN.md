@@ -200,6 +200,7 @@ solvable on a mesh without holes (`Mesh.exists_unique_gauged`).
 
 - Birkhoff: $A_n g \to E[g\,|\,\text{invariant sets}]$ almost everywhere for $g \in L^1$ (`tendsto_birkhoffAverage_condExp`).
 - Unique ergodicity on a compact set: $A_n g \to \int g\,d\mu$ uniformly for continuous $g$ (`UniquelyErgodicOn.tendstoUniformlyOn_birkhoffAverage`).
+- Products of rotations and strains $z\mapsto e^{i\theta_n}(\sqrt{1+|r_n|^2}\,z+r_n\bar z)$: boundedness for all times if the total angle of a period keeps a distance from $\pi\mathbb Z$ (`norm_le_of_rotation_gap`), exponential growth at first-order resonance (`unstable_of_resonance`), bounds over finitely many steps (`norm_le_of_partial_sums`), and the Kusmin–Landau inequality (`norm_sum_exp_le_of_monotone`).
 - Reversible maps $T\rho T = \rho$: averages of observables with $f\circ\rho = -f$ vanish on $\rho$-symmetric invariant sets (`UniquelyErgodicOn.tendsto_average_odd`, `ae_tendsto_average_odd`).
 - A periodic orbit is uniquely ergodic, with the mean of its point masses as invariant measure (`uniquelyErgodicOn_periodicOrbit`).
 - Diophantine rotations of the torus: the sums $\sum_{k<n}(g - \int g)(x + k\omega)$ stay bounded for $g \in C^n$ with $n > \nu + d$ (`Diophantine.exists_solution`, example `diophantine_sqrt_two`), also along an invariant torus of a map that carries such a rotation (`abs_sum_invariantTorus_le`).
