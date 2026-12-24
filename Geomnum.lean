@@ -82,3 +82,5 @@ import Geomnum.Numerics.MidpointPerturbation
 import Geomnum.Dynamics.StripCohomology
 import Geomnum.Dynamics.TwistNewton
 import Geomnum.Dynamics.TwistTheorem
+import Geomnum.Numerics.MidpointExactMap
+import Geomnum.Numerics.MidpointInvariantCurve
