@@ -80,6 +80,8 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   frequency error of at most $(h\omega)^2/12$ (`Numerics.MidpointOscillator`). For
   $H = p^2/(2M) + U(q)$ with $U'$ of period $\lambda$ the phase portrait of the step repeats in $p$ with
   the period $2M\lambda/h$, with resonant orbits at $p = Ml\lambda/h$ (`Numerics.StepResonance`).
+- Midpoint equations near a singular limit: perturbations that vanish with their Lipschitz constants
+  leave the step bound of the limit field (`exists_unique_midpoint_perturbed`).
 - Convergence: a local error $Ch^{p+1}$ gives the global error $CTe^{\kappa T}h^p$
   (`global_error`). Order one for $\sum b_i = 1$, order two if also
   $\sum_i b_i\sum_j a_{ij} = 1/2$ and the same for $\hat a$, on compact time intervals and open
