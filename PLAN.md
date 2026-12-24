@@ -155,6 +155,10 @@ holds with the boundary edges only (`sum_green`). The lowest-order Lagrange, Né
 Raviart–Thomas elements are conforming (`lagrange_isWeak`, `nedelec_isWeak`,
 `raviartThomas_isWeak`), their sequence is exact on a mesh without holes (`exact_of_disk`),
 and interpolation by edge circulations commutes with grad and curl (`circ_grad`, `sum_circ`).
+On meshes with edges of length at most $h$ and a fixed shape constant, the interpolation
+errors for $C^2$ fields are $O(h)$ in $H(\mathrm{curl})$ and $H^1$ (`norm_sub_nedelecPair_le`,
+`norm_sub_lagrangePair_le`), and $O(h^2)$ for the values of Lagrange functions
+(`lagrange_interp`). Céa's estimate carries the order over to Galerkin solutions.
 
 **H. Discrete phase spaces and quantization.** For odd $N$ and prime $p$:
 

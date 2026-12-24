@@ -454,36 +454,43 @@ theorem isCochain_circ (a : Plane → Vec 2) : m.IsCochain (m.circ a) := fun h h
   ring
 
 /-- **Interpolation commutes with `grad`.** -/
-theorem circ_grad {u : Plane → ℝ} (hu : ContDiff ℝ 1 u) (h : ι × Fin 3) :
+theorem circ_grad {u : Plane → ℝ} {h : ι × Fin 3} (hu : ∀ x ∈ m.cell h.1, ContDiffAt ℝ 1 u x) :
     m.circ (classical dir gradS u) h = m.diff u h := by
   set a := m.start h
   set d := m.stop h - m.start h with hd
   have hcomp : ∀ x k, classical dir gradS u x k = fderiv ℝ u x (dir k) := fun x k => by
     fin_cases k <;> simp [classical, gradS, Fin.sum_univ_two]
-  have hc : ∀ k, Continuous fun s : ℝ => fderiv ℝ u (a + s • d) (dir k) := fun k =>
-    ((hu.continuous_fderiv one_ne_zero).comp (by fun_prop)).clm_apply continuous_const
-  have h1 : ∀ s : ℝ, HasDerivAt (fun s : ℝ => u (a + s • d)) (fderiv ℝ u (a + s • d) d) s :=
-    fun s => by
+  have hc : ∀ k, IntervalIntegrable (fun s : ℝ => fderiv ℝ u (a + s • d) (dir k)) volume 0 1 :=
+    fun k => by
+      refine ContinuousOn.intervalIntegrable fun s hs => ?_
+      rw [uIcc_of_le zero_le_one] at hs
+      have h1 := (ContDiffAt.fderiv_right (m := 0) (hu _ (m.pt_mem_cell h hs))
+        (by norm_num)).continuousAt
+      exact ((ContinuousAt.comp (f := fun s : ℝ => a + s • d) h1
+        (by fun_prop)).clm_apply continuousAt_const).continuousWithinAt
+  have h1 : ∀ s ∈ uIcc (0 : ℝ) 1,
+      HasDerivAt (fun s : ℝ => u (a + s • d)) (fderiv ℝ u (a + s • d) d) s :=
+    fun s hs => by
+      rw [uIcc_of_le zero_le_one] at hs
       have h2 : HasDerivAt (fun s : ℝ => a + s • d) d s := by
         simpa using ((hasDerivAt_id s).smul_const d).const_add a
-      exact ((hu.differentiable one_ne_zero) _).hasFDerivAt.comp_hasDerivAt s h2
+      exact ((hu _ (m.pt_mem_cell h hs)).differentiableAt one_ne_zero).hasFDerivAt.comp_hasDerivAt
+        s h2
   have h3 : ∀ x, fderiv ℝ u x d = d 0 * fderiv ℝ u x (dir 0) + d 1 * fderiv ℝ u x (dir 1) :=
     fun x => by
       have : d = d 0 • dir 0 + d 1 • dir 1 := by ext i; fin_cases i <;> simp [dir]
       conv_lhs => rw [this]
       simp
   have h4 := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 1)
-    (fun s _ => h1 s) (by
-      refine Continuous.intervalIntegrable ?_ _ _
+    h1 (by
       simp only [h3]
-      exact (continuous_const.mul (hc 0)).add (continuous_const.mul (hc 1)))
+      exact ((hc 0).const_mul _).add ((hc 1).const_mul _))
   rw [circ, diff, ← hd]
   simp only [edgeMean, hcomp, ← hd]
   rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
     ← intervalIntegral.integral_add (f := fun s => d 0 * fderiv ℝ u (a + s • d) (dir 0))
       (g := fun s => d 1 * fderiv ℝ u (a + s • d) (dir 1))
-      ((continuous_const.mul (hc 0)).intervalIntegrable _ _)
-      ((continuous_const.mul (hc 1)).intervalIntegrable _ _)]
+      ((hc 0).const_mul _) ((hc 1).const_mul _)]
   simp only [← h3]
   rw [h4]
   simp [hd, a]
