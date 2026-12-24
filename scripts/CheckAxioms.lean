@@ -13,7 +13,9 @@ def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 def main (args : List String) : IO UInt32 := do
   let lib := (args.head?.getD "Geomnum").toName
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := lib }] {}
+  -- with extensions loaded, `collectAxioms` reads the lists stored in Mathlib's oleans
+  unsafe enableInitializersExecution
+  let env ← importModules #[{ module := lib }] {} (loadExts := true)
   let mut checked := 0
   let mut bad : Array String := #[]
   for (name, _) in env.constants.map₁.toList do
