@@ -9,6 +9,7 @@ import Geomnum.DeRham.PlanarCurl
 import Geomnum.Dynamics.Birkhoff
 import Geomnum.Dynamics.Cohomological
 import Geomnum.Dynamics.ComplexOrbit
+import Geomnum.Dynamics.EmbeddedCurve
 import Geomnum.Dynamics.InvariantTorus
 import Geomnum.Dynamics.NearReversible
 import Geomnum.Dynamics.PeriodicOrbit
