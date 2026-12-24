@@ -32,3 +32,4 @@ import Geomnum.Numerics.LocalStep
 import Geomnum.Numerics.ChartStep
 import Geomnum.Dynamics.Birkhoff
 import Geomnum.Dynamics.UniqueErgodicity
+import Geomnum.Dynamics.Reversible
