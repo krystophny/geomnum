@@ -54,3 +54,8 @@ import Geomnum.Numerics.ExactStep
 import Geomnum.Numerics.StepMap
 import Geomnum.Numerics.ModifiedEnergy
 import Geomnum.Numerics.EnergyDrift
+import Geomnum.Analysis.ZeroProduct
+import Geomnum.Analysis.Complexify
+import Geomnum.Numerics.NewtonAnalytic
+import Geomnum.Numerics.ComplexStep
+import Geomnum.Numerics.EnergyExponential

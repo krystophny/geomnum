@@ -79,7 +79,11 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   $|H(u_n) - H(u_0)| \le C|h|^p + Cn|h|^{M+1}$ (`energy_drift_one`, `energy_drift_two`). The
   modified energy is $\hat H = (S - \int_0^1 \tfrac12\omega(\gamma,\gamma')\,dt)/h$ with the
   generating function $S$ of the step (`step_exact`) and the Newton interpolation $\gamma$ of the
-  numerical orbit (`modEnergyAt_step`, `defect_bound`).
+  numerical orbit (`modEnergyAt_step`, `defect_bound`). For real-analytic $f$ and $M \approx \kappa/|h|$ the
+  drift is exponentially small, $|H(u_n) - H(u_0)| \le C|h|^p + Cn\,e^{-\kappa/|h|}$
+  (`energy_exponential_one`, `energy_exponential_two`).
+- A real-analytic function on $\mathbb{R}^n$ extends locally to a holomorphic one on
+  $\mathbb{C}^n$ (`exists_complex_extension`).
 
 **E. Flows.** Group law, variational equation, $\Phi_t^*\omega = \omega$, Liouville volume preservation, Noether correspondence. Cartan's formula for forms on normed spaces.
 
