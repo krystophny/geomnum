@@ -37,3 +37,6 @@ import Geomnum.Dynamics.TorusFourier
 import Geomnum.Dynamics.Cohomological
 import Geomnum.Examples.SqrtTwoRotation
 import Geomnum.Dynamics.InvariantTorus
+import Geomnum.WeakForms.Operator
+import Geomnum.WeakForms.Coercive
+import Geomnum.WeakForms.DeRham

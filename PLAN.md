@@ -115,6 +115,16 @@ theorem), and a countable subcover of the chain parameters finishes the proof.
 
 **G. Semi-discrete PDEs.** A discrete de Rham complex: matrices for grad, curl and div with $\mathrm{curl}\circ\mathrm{grad} = 0$ and $\mathrm{div}\circ\mathrm{curl} = 0$. Poisson systems $\dot x = P(x)\nabla H$ built on it, such as particle-in-cell Vlasov–Maxwell, where the discrete Gauss law is a Casimir of $P$. Metric terms $G\nabla S$ for collisions, with conservation of particle number, momentum and energy and the H-theorem.
 
+For a first-order operator $Pu = \sum_k P_k\partial_k u$ with constant $P_k$ on an open
+$\Omega\subseteq\mathbb{R}^d$, the pairs $(u, Pu)$ in $L^2\times L^2$ form a Hilbert space,
+that is $H^1$, $H(\mathrm{curl})$ or $H(\mathrm{div})$ (`graph`, `isClosed_graph`), and
+$QP = 0$ holds for weak derivatives (`IsWeak.comp_zero`). On every closed subspace, such as
+the space with homogeneous boundary values or a finite element space,
+$\int\langle N Pu, Pw\rangle + \langle Mu, w\rangle = \ell(w)$ with uniformly positive
+definite $N$, $M$ has exactly one solution (`exists_unique_weak`), and Galerkin solutions are
+quasi-optimal (`cea`). For $M = 0$ see `kernel_iff`, `solvable_iff_of_finiteDimensional` and
+the Dirichlet problem `exists_unique_dirichlet`.
+
 **H. Discrete phase spaces and quantization.** For odd $N$ and prime $p$:
 
 - $\mathbb{Z}_N^{2n}$ with $\langle x,y\rangle = x^\top J y \bmod N$, $\tau = e^{2\pi i/N}$ and Weyl–Heisenberg operators with $W(x)W(y) = \tau^{2^{-1}\langle x,y\rangle}\,W(x+y)$.
