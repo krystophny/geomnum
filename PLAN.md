@@ -154,7 +154,10 @@ the space with homogeneous boundary values or a finite element space,
 $\int\langle N Pu, Pw\rangle + \langle Mu, w\rangle = \ell(w)$ with uniformly positive
 definite $N$, $M$ has exactly one solution (`exists_unique_weak`), and Galerkin solutions are
 quasi-optimal (`cea`). For $M = 0$ see `kernel_iff`, `solvable_iff_of_finiteDimensional` and
-the Dirichlet problem `exists_unique_dirichlet`.
+the Dirichlet problem `exists_unique_dirichlet`. Boundary data are classes modulo the fields with
+zero trace, and determine the solution uniquely and continuously (`exists_unique_affine`,
+`affine_bound`). Coefficients that degenerate at the boundary are treated in weighted spaces
+(`weightedGraph`, `hardy`).
 
 On a conforming triangular `Mesh` of a planar $\Omega$, piecewise $C^1$ fields whose traces
 agree across the interior edges lie in the graph space (`glue_isWeak`), and Green's formula
