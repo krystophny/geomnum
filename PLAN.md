@@ -113,6 +113,13 @@ An orbit of a planar system with a first integral $H$ that stays in a compact se
 with $f \neq 0$ and $dH \neq 0$ is periodic. On a cylinder it is periodic up to a
 deck translation (`ClosedOrbit.exists_period`).
 
+For $H(q,p,a,b)$ with closed orbits at frozen $(a,b)$ the action $J=\oint p\,dq$ has
+$dJ = T\,dH - (\oint\partial_a H\,dt)\,da - (\oint\partial_b H\,dt)\,db$ (`FastSlow.fderiv_action`).
+If $(a,b)$ is a slow canonical pair, $\{a,b\}=\varepsilon$, then
+$|J(t)-J(0)| \le C\varepsilon(1+\varepsilon t)$ in compact sets of closed orbits, by one explicit averaging
+step (`FastSlow.action_adiabatic`). The theorem admits the velocity-dependent terms of
+guiding-centre Lagrangians (`FastSlow.modulated_of_slowForm`).
+
 **F. Piecewise-smooth Hamiltonians.** $H$ continuous, smooth on both sides of a hypersurface with normal $n$, and the flow $f_\pm = J\nabla H_\pm$ crossing it transversally ($n^\top f_- \neq 0$). Continuity of $H$ gives $\nabla H_+ - \nabla H_- = \beta n$, so the derivative of the flow map jumps by the saltation matrix
 
 $$S = I + \frac{(f_+ - f_-)\,n^\top}{n^\top f_-} = I + \alpha\,J n n^\top, \qquad \alpha = \frac{\beta}{n^\top f_-},$$
