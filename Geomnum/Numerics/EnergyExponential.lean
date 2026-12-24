@@ -89,14 +89,14 @@ variable {ω : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ} {A : Fin s →
 theorem energy_exponential_aux (hω : ∀ u v, ω u v = -ω v u) (hA : SymplecticCoef ω A b)
     (hU : IsOpen U) (hK : IsCompact K) (hf : AnalyticOnNhd ℝ f U)
     (hH : ∀ y ∈ U, HasFDerivAt H (ω (f y)) y) {V : Set (ι → ℝ)}
-    (hKV : K ⊆ V) {δ h₀ m L : ℝ} (hδ : 0 ≤ δ) (hh₀ : 0 < h₀) (hm0 : 0 ≤ m)
+    (hKV : K ⊆ V) {δ h₀ m L : ℝ} (hδ : 0 < δ) (hh₀ : 0 < h₀) (hm0 : 0 ≤ m)
     (R : IsStepRegion A f 1 U V δ h₀ m L) {p : ℕ} (hp : p ≤ 2) {C₁ : ℝ} (hC₁ : 0 ≤ C₁)
     (hE : ∀ x ∈ V, ∀ h, |h| < h₀ →
       |∑ i, b i * (1 / 2 * ω (ballStages A f δ h x i) (f (ballStages A f δ h x i)) +
         H (ballStages A f δ h x i)) - 1 / 2 * ω x (∑ i, b i • f (ballStages A f δ h x i)) - H x| ≤
           C₁ * |h| ^ p) :
     ∃ C, ∃ κ > 0, ∃ h₁ > 0, ∀ h, h ≠ 0 → |h| < h₁ →
-      (∀ x ∈ K, ∃ y, IsStep A b f (closedBall x δ) h x y) ∧
+      (∀ x ∈ K, closedBall x δ ⊆ U ∧ ∃ y ∈ U, IsStep A b f (closedBall x δ) h x y) ∧
       ∀ N u, IsOrbit A b f K δ h N u → ∀ n ≤ N,
         |H (u n) - H (u 0)| ≤ C * |h| ^ p + C * n * Real.exp (-κ / |h|) := by
   have hf1 : ContDiffOn ℝ 1 f U := hf.contDiffOn hU.uniqueDiffOn
@@ -113,7 +113,7 @@ theorem energy_exponential_aux (hω : ∀ u v, ω u v = -ω v u) (hA : Symplecti
         ‖deriv (newtonCurve ℝ (stepMap A b f δ h) M x) t - (stepMap A b f δ h x - x)‖ ≤
           32 * G ^ 2 / r * |h| ^ 2 := fun x₀ hx₀ => by
     obtain ⟨r, hr, G, hG, h₁, hh₁, hrV, hstep⟩ :=
-      exists_complex_step b hf R hδ hh₀ hm0 (hKV hx₀)
+      exists_complex_step b hf R hδ.le hh₀ hm0 (hKV hx₀)
     refine ⟨r, hr, G, hG, h₁, hh₁, fun x hx h hne hh => ?_⟩
     obtain ⟨hh0, Φ, hΦd, hΦb, hΦ⟩ := hstep h hh
     refine ⟨hh0, fun M hM hMh t ht => ?_⟩
@@ -166,16 +166,19 @@ theorem energy_exponential_aux (hω : ∀ u v, ω u v = -ω v u) (hA : Symplecti
     exact modAction_sub hω R hm0 le_rfl hM hh0 (hh.trans_le (min_le_right _ _)).le (hSV hx.2) hp
       (by positivity) (hE x (hSV hx.2) h hh0) (fun t ht => (hq t ht).2.2.2.2.2.1)
       (fun t ht => (hq t ht).2.2.2.2.2.2)
+  have hβ : (0 : ℝ) ≤ ∑ i, |b i| := sum_nonneg fun i _ => abs_nonneg _
   set κ := min κ₁ κ₂ with hκ
   have hκ0 : 0 < κ := lt_min hκ₁ hκ₂
-  refine ⟨max (2 * D₂) (D₁ * (6 / κ)), κ / 2, by positivity, min (min h₀ κ) (min r₁ r₂),
-    lt_min (lt_min hh₀ hκ0) (lt_min hr₁ hr₂), fun h hne hh => ?_⟩
+  refine ⟨max (2 * D₂) (D₁ * (6 / κ)), κ / 2, by positivity, min (min h₀ (min κ (δ / ((∑ i, |b i|) * m + 1))))
+    (min r₁ r₂), lt_min (lt_min hh₀ (lt_min hκ0 (div_pos hδ (by positivity)))) (lt_min hr₁ hr₂), fun h hne hh => ?_⟩
   have hh0 := hh.trans_le ((min_le_left _ _).trans (min_le_left _ _))
-  have hhκ := hh.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+  have hhκ := hh.trans_le ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have hhs := hh.trans_le ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
   have hh1 := hh.trans_le ((min_le_right _ _).trans (min_le_left _ _))
   have hh2 := hh.trans_le ((min_le_right _ _).trans (min_le_right _ _))
   have hpos : 0 < |h| := abs_pos.2 hne
-  refine ⟨fun x hx => ⟨_, R.isStep (hKV hx) hh0⟩, fun N u hu n hn => ?_⟩
+  refine ⟨fun x hx => ⟨R.ball x (hKV hx), _,
+    R.ball x (hKV hx) (R.stepMap_mem b hm0 hδ (hKV hx) hh0 hhs), R.isStep (hKV hx) hh0⟩, fun N u hu n hn => ?_⟩
   set M := ⌊κ / |h|⌋₊ with hM
   have hM1 : 1 ≤ M := (Nat.one_le_floor_iff _).2 ((one_le_div hpos).2 hhκ.le)
   have hMκ : M * |h| ≤ κ := by
@@ -204,7 +207,7 @@ theorem energy_exponential_one (hω : ∀ u v, ω u v = -ω v u) (hA : Symplecti
     (hb : ∑ i, b i = 1) (hU : IsOpen U) (hK : IsCompact K) (hKU : K ⊆ U)
     (hf : AnalyticOnNhd ℝ f U) (hH : ∀ y ∈ U, HasFDerivAt H (ω (f y)) y) :
     ∃ δ > 0, ∃ C, ∃ κ > 0, ∃ h₀ > 0, ∀ h, h ≠ 0 → |h| < h₀ →
-      (∀ x ∈ K, ∃ y, IsStep A b f (closedBall x δ) h x y) ∧
+      (∀ x ∈ K, closedBall x δ ⊆ U ∧ ∃ y ∈ U, IsStep A b f (closedBall x δ) h x y) ∧
       ∀ N u, IsOrbit A b f K δ h N u → ∀ n ≤ N,
         |H (u n) - H (u 0)| ≤ C * |h| + C * n * Real.exp (-κ / |h|) := by
   obtain ⟨V, hKV, δ, hδ, h₀, hh₀, m, hm0, L, hL0, R⟩ :=
@@ -216,7 +219,7 @@ theorem energy_exponential_one (hω : ∀ u v, ω u v = -ω v u) (hA : Symplecti
   have hβ : (0 : ℝ) ≤ ∑ i, |b i| := sum_nonneg fun i _ => abs_nonneg _
   refine ⟨δ, hδ, ?_⟩
   simpa only [pow_one] using energy_exponential_aux (p := 1)
-    (C₁ := (∑ i, |b i|) * (2 * ‖ω‖ * (∑ i, ∑ j, ‖A i j‖) * m ^ 2)) hω hA hU hK hf hH hKV hδ.le hh₀
+    (C₁ := (∑ i, |b i|) * (2 * ‖ω‖ * (∑ i, ∑ j, ‖A i j‖) * m ^ 2)) hω hA hU hK hf hH hKV hδ hh₀
     hm0 R (by norm_num) (by positivity) fun x hx h hh =>
     (stage_energy_one hδ.le (fun y hy => hH y (R.ball x hx hy)) hm0 (R.bound x hx) hα0 hα le_rfl hb
       (R.mem x hx h hh) (R.eqn x hx h hh)).trans (le_of_eq (by ring))
@@ -227,7 +230,7 @@ theorem energy_exponential_two (hω : ∀ u v, ω u v = -ω v u) (hA : Symplecti
     (hK : IsCompact K) (hKU : K ⊆ U) (hf : AnalyticOnNhd ℝ f U)
     (hH : ∀ y ∈ U, HasFDerivAt H (ω (f y)) y) :
     ∃ δ > 0, ∃ C, ∃ κ > 0, ∃ h₀ > 0, ∀ h, h ≠ 0 → |h| < h₀ →
-      (∀ x ∈ K, ∃ y, IsStep A b f (closedBall x δ) h x y) ∧
+      (∀ x ∈ K, closedBall x δ ⊆ U ∧ ∃ y ∈ U, IsStep A b f (closedBall x δ) h x y) ∧
       ∀ N u, IsOrbit A b f K δ h N u → ∀ n ≤ N,
         |H (u n) - H (u 0)| ≤ C * |h| ^ 2 + C * n * Real.exp (-κ / |h|) := by
   obtain ⟨V, hKV, δ, hδ, h₀, hh₀, m, hm0, L, hL0, R⟩ :=
@@ -240,7 +243,7 @@ theorem energy_exponential_two (hω : ∀ u v, ω u v = -ω v u) (hA : Symplecti
   refine ⟨δ, hδ, ?_⟩
   exact energy_exponential_aux (p := 2)
     (C₁ := (∑ i, |b i|) * (3 * ‖ω‖ * L * (∑ i, ∑ j, ‖A i j‖) ^ 2 * m ^ 2)) hω hA hU hK hf hH hKV
-    hδ.le hh₀ hm0 R le_rfl (by positivity) fun x hx h hh =>
+    hδ hh₀ hm0 R le_rfl (by positivity) fun x hx h hh =>
     (stage_energy_two hω hδ.le (fun y hy => hH y (R.ball x hx hy)) hm0 (R.bound x hx) hL0
       (R.lipschitz x hx) hα0 hα le_rfl hb hbA (R.mem x hx h hh) (R.eqn x hx h hh)).trans
       (le_of_eq (by ring))

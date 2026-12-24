@@ -132,6 +132,44 @@ section Symplectic
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {s : ℕ}
 
+/-- The derivative of a partitioned step preserves `J` if the stages `Z` are differentiable in the
+initial point. -/
+theorem prk_step_symplectic_of_stages {J : Matrix ι ι ℝ} {Pq Pp : (ι → ℝ) →L[ℝ] (ι → ℝ)}
+    (hP : mat Pq + mat Pp = 1) (hq : (mat Pq)ᵀ * J * mat Pq = 0)
+    (hp : (mat Pp)ᵀ * J * mat Pp = 0) {a â : Fin s → Fin s → ℝ} {b : Fin s → ℝ}
+    (hcoef : ∀ i j, b i * â i j + b j * a j i = b i * b j) {f : (ι → ℝ) → ι → ℝ} {h : ℝ}
+    {x : ι → ℝ} {Z : (ι → ℝ) → Fin s → ι → ℝ}
+    (hZe : ∀ᶠ x' in 𝓝 x, ∀ i, Z x' i = x' + h • ∑ j, (a i j • Pq + â i j • Pp) (f (Z x' j)))
+    (hZd : ∀ i, DifferentiableAt ℝ (fun x' => Z x' i) x)
+    (hf : ∀ i, DifferentiableAt ℝ f (Z x i))
+    (hHam : ∀ i, (mat (fderiv ℝ f (Z x i)))ᵀ * J + J * mat (fderiv ℝ f (Z x i)) = 0) :
+    (mat (fderiv ℝ (fun x' => x' + h • ∑ i, b i • f (Z x' i)) x))ᵀ * J *
+      mat (fderiv ℝ (fun x' => x' + h • ∑ i, b i • f (Z x' i)) x) = J := by
+  set D : Fin s → (ι → ℝ) →L[ℝ] (ι → ℝ) := fun i => fderiv ℝ (fun x' => Z x' i) x with hD
+  have dZ : ∀ i, HasFDerivAt (fun x' => Z x' i) (D i) x := fun i =>
+    (hZd i).hasFDerivAt
+  have dfZ : ∀ i, HasFDerivAt (fun x' => f (Z x' i)) ((fderiv ℝ f (Z x i)).comp (D i)) x :=
+    fun i => by
+      exact (hf i).hasFDerivAt.comp x (dZ i)
+  have hDi : ∀ i, D i = ContinuousLinearMap.id ℝ _ +
+      h • ∑ j, (a i j • Pq + â i j • Pp).comp ((fderiv ℝ f (Z x j)).comp (D j)) := fun i => by
+    have hr : HasFDerivAt (fun x' => x' + h • ∑ j, (a i j • Pq + â i j • Pp) (f (Z x' j)))
+        (ContinuousLinearMap.id ℝ _ + h • ∑ j, (a i j • Pq + â i j • Pp).comp ((fderiv ℝ f (Z x j)).comp (D j)))
+        x :=
+      (hasFDerivAt_id x).add (HasFDerivAt.fun_const_smul (HasFDerivAt.fun_sum fun j _ =>
+        (a i j • Pq + â i j • Pp).hasFDerivAt.comp x (dfZ j)) h)
+    exact (dZ i).unique (hr.congr_of_eventuallyEq (hZe.mono fun x' hx' => hx' i))
+  have hΨ : HasFDerivAt (fun x' => x' + h • ∑ i, b i • f (Z x' i))
+      (ContinuousLinearMap.id ℝ _ + h • ∑ i, b i • (fderiv ℝ f (Z x i)).comp (D i)) x :=
+    (hasFDerivAt_id x).add (HasFDerivAt.fun_const_smul (HasFDerivAt.fun_sum fun i _ =>
+      (dfZ i).const_smul (b i)) h)
+  rw [hΨ.fderiv]
+  refine prk_symplectic J (mat Pq) (mat Pp) hP hq hp a â b h
+    (fun i => mat (fderiv ℝ f (Z x i))) (fun i => mat (D i)) _ hHam (fun i => ?_) ?_ hcoef
+  · conv_lhs => rw [hDi i]
+    simp only [mat_add, mat_id, mat_smul, mat_sum, mat_comp]
+  · simp only [mat_add, mat_id, mat_smul, mat_sum, mat_comp]
+
 /-- **A partitioned Runge–Kutta step map is symplectic near every solved step.** The field `f` is
 `Cⁿ` near the stages `Y`, `n ≥ 1`, its derivative at the stages is Hamiltonian for `J`, and the
 stage equations are regular at `Y`. Then the solution continues to a `Cⁿ` step map `Ψ` near `x`,
@@ -171,33 +209,9 @@ theorem exists_local_step_symplectic {J : Matrix ι ι ℝ} {Pq Pp : (ι → ℝ
       (hZi i).continuousAt.eventually (hU.mem_nhds (by show Z x i ∈ U; rw [hZ0]; exact hYU i))
     filter_upwards [hZe, hmem] with x' h1 h2
     exact ⟨Z x', h2, h1, rfl⟩
-  · -- derivatives of the stages and of the step
-    set D : Fin s → (ι → ℝ) →L[ℝ] (ι → ℝ) := fun i => fderiv ℝ (fun x' => Z x' i) x with hD
-    have dZ : ∀ i, HasFDerivAt (fun x' => Z x' i) (D i) x := fun i =>
-      ((hZi i).differentiableAt hn).hasFDerivAt
-    have dfZ : ∀ i, HasFDerivAt (fun x' => f (Z x' i)) ((fderiv ℝ f (Y i)).comp (D i)) x :=
-      fun i => by
-        have h1 : HasFDerivAt f (fderiv ℝ f (Y i)) (Z x i) := by
-          rw [hZ0]; exact ((hf i).differentiableAt hn).hasFDerivAt
-        exact h1.comp x (dZ i)
-    have hDi : ∀ i, D i = ContinuousLinearMap.id ℝ _ +
-        h • ∑ j, (A i j).comp ((fderiv ℝ f (Y j)).comp (D j)) := fun i => by
-      have hr : HasFDerivAt (fun x' => x' + h • ∑ j, A i j (f (Z x' j)))
-          (ContinuousLinearMap.id ℝ _ + h • ∑ j, (A i j).comp ((fderiv ℝ f (Y j)).comp (D j)))
-          x :=
-        (hasFDerivAt_id x).add (HasFDerivAt.fun_const_smul (HasFDerivAt.fun_sum fun j _ =>
-          (A i j).hasFDerivAt.comp x (dfZ j)) h)
-      exact (dZ i).unique (hr.congr_of_eventuallyEq (hZe.mono fun x' hx' => hx' i))
-    have hΨ : HasFDerivAt (fun x' => x' + h • ∑ i, b i • f (Z x' i))
-        (ContinuousLinearMap.id ℝ _ + h • ∑ i, b i • (fderiv ℝ f (Y i)).comp (D i)) x :=
-      (hasFDerivAt_id x).add (HasFDerivAt.fun_const_smul (HasFDerivAt.fun_sum fun i _ =>
-        (dfZ i).const_smul (b i)) h)
-    rw [hΨ.fderiv]
-    refine prk_symplectic J (mat Pq) (mat Pp) hP hq hp a â b h
-      (fun i => mat (fderiv ℝ f (Y i))) (fun i => mat (D i)) _ hHam (fun i => ?_) ?_ hcoef
-    · conv_lhs => rw [hDi i]
-      simp only [hA, mat_add, mat_id, mat_smul, mat_sum, mat_comp]
-    · simp only [mat_add, mat_id, mat_smul, mat_sum, mat_comp]
+  · exact prk_step_symplectic_of_stages hP hq hp hcoef hZe
+      (fun i => (hZi i).differentiableAt hn)
+      (fun i => by rw [hZ0]; exact (hf i).differentiableAt hn) (fun i => by rw [hZ0]; exact hHam i)
 
 end Symplectic
 

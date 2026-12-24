@@ -335,20 +335,20 @@ theorem exists_tube [FiniteDimensional ℝ E] {f : E → E} {U K : Set E} (hU : 
 variable {f : E → E} {U : Set E} {A : Fin s → Fin s → E →L[ℝ] E} {b : Fin s → ℝ} {y : ℝ → E}
   {T : ℝ}
 
-/-- The statement of convergence of order `p` along `y` on `[0, T]`: for step sizes `h ≤ h₀` every
-sequence of steps with stages within `δ` of the current point satisfies the error bound, and such a
-sequence exists. -/
+/-- The statement of convergence of order `p` along `y` on `[0, T]`: for small `δ` and step sizes
+`h ≤ h₀(δ)` every sequence of steps with stages within `δ` of the current point satisfies the error
+bound, and such a sequence exists. -/
 def ConvergesWithOrder (p : ℕ) (A : Fin s → Fin s → E →L[ℝ] E) (b : Fin s → ℝ) (f : E → E)
     (y : ℝ → E) (T : ℝ) : Prop :=
-  ∃ δ > 0, ∃ h₀ > 0, ∃ C, ∀ h, 0 < h → h ≤ h₀ →
+  ∃ δ₀ > 0, ∀ δ, 0 < δ → δ ≤ δ₀ → ∃ h₀ > 0, ∃ C, ∀ h, 0 < h → h ≤ h₀ →
     (∀ u : ℕ → E, u 0 = y 0 →
       (∀ n : ℕ, (n + 1) * h ≤ T → IsStep A b f (closedBall (u n) δ) h (u n) (u (n + 1))) →
       ∀ n : ℕ, n * h ≤ T → ‖u n - y (n * h)‖ ≤ C * h ^ p) ∧
     ∃ u : ℕ → E, u 0 = y 0 ∧
       ∀ n : ℕ, (n + 1) * h ≤ T → IsStep A b f (closedBall (u n) δ) h (u n) (u (n + 1))
 
-/-- Convergence from a local error bound for the steps that start on the solution. -/
-theorem convergesWithOrder_of_local [CompleteSpace E] {p : ℕ} (hp : p ≠ 0) (hT : 0 ≤ T)
+/-- Convergence from a local error bound, for one tube radius `δ`. -/
+theorem convergence_of_local [CompleteSpace E] {p : ℕ} (hp : p ≠ 0) (hT : 0 ≤ T)
     {δ M L : ℝ} (hδ : 0 < δ) (hM0 : 0 ≤ M) (hL0 : 0 ≤ L)
     (hM : ∀ u ∈ cthickening (2 * δ) (y '' Set.Icc 0 T), ‖f u‖ ≤ M)
     (hL : ∀ u ∈ cthickening (2 * δ) (y '' Set.Icc 0 T),
@@ -357,7 +357,12 @@ theorem convergesWithOrder_of_local [CompleteSpace E] {p : ℕ} (hp : p ≠ 0) (
     (hloc : ∀ t h, 0 ≤ t → 0 < h → t + h ≤ T → M * h ≤ δ → ∀ Y : Fin s → E,
       (∀ i, Y i ∈ closedBall (y t) δ) → (∀ i, Y i = y t + h • ∑ j, A i j (f (Y j))) →
       ‖y t + h • ∑ i, b i • f (Y i) - y (t + h)‖ ≤ C * h ^ (p + 1)) :
-    ConvergesWithOrder p A b f y T := by
+    ∃ h₀ > 0, ∃ C, ∀ h, 0 < h → h ≤ h₀ →
+    (∀ u : ℕ → E, u 0 = y 0 →
+      (∀ n : ℕ, (n + 1) * h ≤ T → IsStep A b f (closedBall (u n) δ) h (u n) (u (n + 1))) →
+      ∀ n : ℕ, n * h ≤ T → ‖u n - y (n * h)‖ ≤ C * h ^ p) ∧
+    ∃ u : ℕ → E, u 0 = y 0 ∧
+      ∀ n : ℕ, (n + 1) * h ≤ T → IsStep A b f (closedBall (u n) δ) h (u n) (u (n + 1)) := by
   classical
   set α : ℝ := ∑ i, ∑ j, ‖A i j‖ with hα
   have hα0 : 0 ≤ α := sum_nonneg fun i _ => sum_nonneg fun j _ => norm_nonneg _
@@ -386,7 +391,7 @@ theorem convergesWithOrder_of_local [CompleteSpace E] {p : ℕ} (hp : p ≠ 0) (
   have scale : ∀ {h c : ℝ}, h * (c / δ) ≤ 1 → h * c ≤ δ := fun {h c} hle => by
     have : h * c = h * (c / δ) * δ := by field_simp
     rw [this]; nlinarith
-  refine ⟨δ, hδ, q⁻¹, by positivity, B, fun h hh hle => ?_⟩
+  refine ⟨q⁻¹, by positivity, B, fun h hh hle => ?_⟩
   have hMh : M * h ≤ δ := by
     rw [mul_comm]; exact scale (small hh hle (by linarith))
   have hAM : h * (α * M) ≤ δ := scale (small hh hle (by linarith))
@@ -447,6 +452,24 @@ theorem convergesWithOrder_of_local [CompleteSpace E] {p : ℕ} (hp : p ≠ 0) (
     refine ⟨u, rfl, fun n hn => good n hn ?_⟩
     exact (global_error hh hκ hC rfl hBh (fun n hn hle => stepb hn hle (good n hn hle)) n
       (by nlinarith)).trans hBh
+
+/-- Convergence from a local error bound for the steps that start on the solution. -/
+theorem convergesWithOrder_of_local [CompleteSpace E] {p : ℕ} (hp : p ≠ 0) (hT : 0 ≤ T)
+    {δ M L : ℝ} (hδ : 0 < δ) (hM0 : 0 ≤ M) (hL0 : 0 ≤ L)
+    (hM : ∀ u ∈ cthickening (2 * δ) (y '' Set.Icc 0 T), ‖f u‖ ≤ M)
+    (hL : ∀ u ∈ cthickening (2 * δ) (y '' Set.Icc 0 T),
+      ∀ v ∈ cthickening (2 * δ) (y '' Set.Icc 0 T), ‖f u - f v‖ ≤ L * ‖u - v‖)
+    {C : ℝ} (hC : 0 ≤ C)
+    (hloc : ∀ t h, 0 ≤ t → 0 < h → t + h ≤ T → M * h ≤ δ → ∀ Y : Fin s → E,
+      (∀ i, Y i ∈ closedBall (y t) δ) → (∀ i, Y i = y t + h • ∑ j, A i j (f (Y j))) →
+      ‖y t + h • ∑ i, b i • f (Y i) - y (t + h)‖ ≤ C * h ^ (p + 1)) :
+    ConvergesWithOrder p A b f y T := by
+  refine ⟨δ, hδ, fun δ' hδ' hle => ?_⟩
+  have hsub : cthickening (2 * δ') (y '' Set.Icc 0 T) ⊆ cthickening (2 * δ) (y '' Set.Icc 0 T) :=
+    cthickening_mono (by linarith) _
+  exact convergence_of_local hp hT hδ' hM0 hL0 (fun u hu => hM u (hsub hu))
+    (fun u hu v hv => hL u (hsub hu) v (hsub hv)) hC fun t h ht hh hth hMh Y hYb hY =>
+      hloc t h ht hh hth (hMh.trans hle) Y (fun i => closedBall_subset_closedBall hle (hYb i)) hY
 
 /-- Restriction of the solution to one step, shifted to start at `0`. -/
 theorem solution_shift {t h : ℝ} (ht : 0 ≤ t) (hth : t + h ≤ T)

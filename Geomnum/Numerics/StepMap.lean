@@ -12,10 +12,11 @@ import Geomnum.Numerics.LocalStep
 For `f ∈ Cⁿ(U)`, `n ≥ 1`, and a compact `K ⊆ U` there are `δ, h₀ > 0` so that for `x` in the
 `δ`-neighbourhood of `K` and `|h| < h₀` the stage equations have exactly one solution
 `ballStages A f δ h x` in the ball of radius `δ` around `x`, and it is `Cⁿ` in `(x, h)`
-(`exists_stepMap`). The step map is `stepMap A b f δ h x`.
+(`exists_stepMap`). The step map is `stepMap A b f δ h x`, symplectic for a partitioned method
+under the usual condition on its coefficients (`IsStepRegion.stepMap_symplectic`).
 -/
 
-open Finset Filter Metric Topology
+open Finset Filter Matrix Metric Topology
 
 namespace Geomnum
 
@@ -169,6 +170,42 @@ theorem contDiffAt_stepMap_left (hU : IsOpen U) (hf : ContDiffOn ℝ n f U) (b :
   ContDiffAt.comp x (g := fun q : E × ℝ => stepMap A b f δ q.2 q.1) (f := fun x => (x, h))
     (R.contDiffAt_stepMap hU hf b hx hh) (by fun_prop)
 
+theorem norm_stepMap_sub_le (b : Fin s → ℝ) (hm : 0 ≤ m) {x : E} (hx : x ∈ V) {h : ℝ}
+    (hh : |h| < h₀) : ‖stepMap A b f δ h x - x‖ ≤ |h| * ((∑ i, |b i|) * m) := by
+  have e : stepMap A b f δ h x - x = h • ∑ i, b i • f (ballStages A f δ h x i) := by
+    simp [stepMap]
+  rw [e, norm_smul, Real.norm_eq_abs]
+  gcongr
+  exact norm_weighted_le le_rfl hm fun i => R.bound x hx _ (R.mem x hx h hh i)
+
+/-- For small steps the step map stays in the ball of radius `δ`, hence in `U`. -/
+theorem stepMap_mem (b : Fin s → ℝ) (hm : 0 ≤ m) (hδ : 0 < δ) {x : E} (hx : x ∈ V) {h : ℝ}
+    (hh : |h| < h₀) (hs : |h| < δ / ((∑ i, |b i|) * m + 1)) :
+    stepMap A b f δ h x ∈ closedBall x δ := by
+  have hβ : 0 ≤ ∑ i, |b i| := sum_nonneg fun i _ => abs_nonneg _
+  rw [mem_closedBall, dist_eq_norm]
+  refine (R.norm_stepMap_sub_le b hm hx hh).trans ?_
+  rw [lt_div_iff₀ (by positivity)] at hs
+  nlinarith [abs_nonneg h]
+
 end IsStepRegion
+
+/-- **Symplectic step maps near a compact set.** -/
+theorem IsStepRegion.stepMap_symplectic {ι : Type*} [Fintype ι] [DecidableEq ι] {J : Matrix ι ι ℝ}
+    {Pq Pp : (ι → ℝ) →L[ℝ] (ι → ℝ)} (hP : mat Pq + mat Pp = 1) (hq : (mat Pq)ᵀ * J * mat Pq = 0)
+    (hp : (mat Pp)ᵀ * J * mat Pp = 0) {a â : Fin s → Fin s → ℝ} {b : Fin s → ℝ}
+    (hcoef : ∀ i j, b i * â i j + b j * a j i = b i * b j) {f : (ι → ℝ) → ι → ℝ}
+    {n : WithTop ℕ∞} {U V : Set (ι → ℝ)} {δ h₀ m L : ℝ}
+    (R : IsStepRegion (fun i j => a i j • Pq + â i j • Pp) f n U V δ h₀ m L) (hn : n ≠ 0)
+    (hU : IsOpen U) (hf : ContDiffOn ℝ n f U)
+    (hHam : ∀ y ∈ U, (mat (fderiv ℝ f y))ᵀ * J + J * mat (fderiv ℝ f y) = 0) {x : ι → ℝ}
+    (hx : x ∈ V) {h : ℝ} (hh : |h| < h₀) :
+    (mat (fderiv ℝ (stepMap (fun i j => a i j • Pq + â i j • Pp) b f δ h) x))ᵀ * J *
+      mat (fderiv ℝ (stepMap (fun i j => a i j • Pq + â i j • Pp) b f δ h) x) = J :=
+  prk_step_symplectic_of_stages hP hq hp hcoef
+    (by filter_upwards [R.isOpen.mem_nhds hx] with x' hx' using R.eqn x' hx' h hh)
+    (fun i => (contDiffAt_pi.1 (R.contDiffAt_stages_left hx hh) i).differentiableAt hn)
+    (fun i => (R.contDiffAt_field hU hf hx hh i).differentiableAt hn)
+    fun i => hHam _ (R.ball x hx (R.mem x hx h hh i))
 
 end Geomnum
