@@ -484,7 +484,8 @@ theorem exists_midpoint_invariant_curve (ν : ℕ) (Tb : HamTube W H f f' e B) (
           (1 / 2 : ℝ) • ((X' z, Y' z) + (X' (z + (h / T : ℝ)), Y' (z + (h / T : ℝ)))) ∈ W) ∧
         (∀ z ∈ strip ρ', ‖((X' z, Y' z) : ℂ × ℂ) - (X z, Y z)‖ ≤ C * h ^ 2) ∧
         (∀ z ∈ strip ρ', ‖tangent X' Y' z - tangent X Y z‖ ≤ C * h ^ 2) ∧
-        ∀ z ∈ strip ρ', tangent X' Y' z ≠ 0 := by
+        (∀ z ∈ strip ρ', tangent X' Y' z ≠ 0) ∧
+        ∀ z ∈ strip ρ', (X' z, Y' z) ∈ W ∧ ‖H (X' z, Y' z) - H (X z, Y z)‖ ≤ 2 * B * (C * h ^ 2) := by
   have kW : ∀ z ∈ strip ρ, (X z, Y z) ∈ W := fun z hz => hW z hz (mem_closedBall_self hR.le)
   obtain ⟨ρ₃, hρ₃, h3ρ, h31, b, hb, c, hc, n, hn, δ, hδ, pN, bd⟩ :=
     exists_orbit_bounds Tb hB hT hρ hK horb kW hreg
@@ -580,16 +581,31 @@ theorem exists_midpoint_invariant_curve (ν : ℕ) (Tb : HamTube W H f f' e B) (
     ⟨fun z hz => (bd z hz).1.trans m4, fun z hz => ((inv_le_comm₀ M0 hc).2 m5).trans (bd z hz).2.1, shr⟩
     (fun z hz => hVb z (s3 hz)) (by positivity)
     ((mul_le_mul_of_nonneg_left hhh hE0.le).trans k3) err
-  refine ⟨X', Y', g1, fun z hz => ?_, fun z hz => ?_, fun z hz => ?_, g5⟩
-  · have hz' : z ∈ strip ρ := s3 (strip_mono (by linarith) hz)
-    have hv : (X' z, Y' z) ∈ V := hVb z hz' (by
+  have g3' : ∀ z ∈ strip (ρ₃ / 2), ‖((X' z, Y' z) : ℂ × ℂ) - (X z, Y z)‖ ≤ C * E * h ^ 2 :=
+    fun z hz => by rw [mul_assoc]; exact g3 z hz
+  have g6 : ∀ z ∈ strip (ρ₃ / 2), z ∈ strip ρ ∧ (X' z, Y' z) ∈ closedBall (X z, Y z) (R / 4) :=
+    fun z hz => ⟨s3 (strip_mono (by linarith) hz), by
       rw [mem_closedBall, dist_eq_norm]
-      refine (g3 z hz).trans ((le_of_eq (mul_assoc _ _ _).symm).trans (le_trans ?_ k6))
-      gcongr)
+      refine (g3' z hz).trans (le_trans ?_ k6)
+      gcongr⟩
+  refine ⟨X', Y', g1, fun z hz => ?_, g3', fun z hz => ?_, g5, fun z hz => ?_⟩
+  · obtain ⟨hz', hb'⟩ := g6 z hz
     rw [← g2 z hz]
-    exact ⟨(hFp _ hv).1, (hFp _ hv).2.1⟩
-  · rw [mul_assoc]; exact g3 z hz
+    exact ⟨(hFp _ (hVb z hz' hb')).1, (hFp _ (hVb z hz' hb')).2.1⟩
   · rw [mul_assoc]; exact g4 z hz
+  · obtain ⟨hz', hb'⟩ := g6 z hz
+    have hbW : closedBall (X z, Y z) (R / 4) ⊆ W :=
+      (closedBall_subset_closedBall (by linarith)).trans (hW z hz')
+    refine ⟨hbW hb', ?_⟩
+    refine ((convex_closedBall _ _).norm_image_sub_le_of_norm_hasFDerivWithin_le (𝕜 := ℂ)
+      (fun w hw => (Tb.ham w (hbW hw)).hasFDerivWithinAt) (C := 2 * B) (fun w hw => ?_)
+      (mem_closedBall_self (by positivity)) hb').trans (by gcongr; exact g3' z hz)
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
+    have h1 := norm_area_le (f w) v
+    simp only [area] at h1
+    simp only [sub_apply, smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+      smul_eq_mul]
+    exact h1.trans (by gcongr; exact Tb.bdd _ (hbW hw))
 
 /-- **The twist is the derivative of the period.** -/
 theorem mean_twist (Tb : HamTube W H f f' e B) (hT : 0 < T) (hρ : 0 < ρ) (hK : CurveOn ρ e X Y)
