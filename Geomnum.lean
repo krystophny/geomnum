@@ -73,3 +73,6 @@ import Geomnum.Flows.ClosedOrbit
 import Geomnum.Flows.PeriodicFlow
 import Geomnum.Flows.ActionVariable
 import Geomnum.Flows.AdiabaticInvariant
+import Geomnum.Numerics.MidpointCriterion
+import Geomnum.Numerics.MidpointOscillator
+import Geomnum.Numerics.StepResonance
