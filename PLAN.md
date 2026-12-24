@@ -77,7 +77,8 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   $|h|L < 2$ is sharp, and the fixed-point iteration converges with the ratio $|h|L/2$. Newton's method converges
   quadratically for $|h|L_2|y_0 - m| < 2(2 - |h|L)$ (`Numerics.MidpointCriterion`). At an elliptic
   point the linear step is a rotation by $2\arctan(h\omega/2)$ for every $h$, with a relative
-  frequency error of at most $(h\omega)^2/12$ (`Numerics.MidpointOscillator`). For
+  frequency error of at most $(h\omega)^2/12$. It is the derivative of the nonlinear step map
+  (`Numerics.MidpointOscillator`). For
   $H = p^2/(2M) + U(q)$ with $U'$ of period $\lambda$ the phase portrait of the step repeats in $p$ with
   the period $2M\lambda/h$, with resonant orbits at $p = Ml\lambda/h$ (`Numerics.StepResonance`).
 - Midpoint equations near a singular limit: perturbations that vanish with their Lipschitz constants
