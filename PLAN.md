@@ -64,6 +64,9 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
 - Runge–Kutta methods: $b_i a_{ij} + b_j a_{ji} = b_i b_j$ for all $i,j$ is sufficient for symplecticity, and necessary for irreducible methods. Gauss–Legendre methods. Exact preservation of quadratic invariants.
 - Composition, adjoint methods, and splitting for Poisson systems, which preserves Casimirs.
 - Ge–Marsden: if every first integral is a function of $H$, an energy-preserving symplectic one-step map equals the exact flow at a time $\tau(h,H)$.
+- A step as a relation between `x` and `y` through stages in a domain (`IsStep`), with a
+  unique solution in a ball for small steps. Symmetric methods, and reversible step maps
+  $\Psi\circ\rho\circ\Psi = \rho$ (`IsStep.symm`, `reversible_map`).
 - Backward error analysis with a modified Hamiltonian.
 
 **E. Flows.** Group law, variational equation, $\Phi_t^*\omega = \omega$, Liouville volume preservation, Noether correspondence. Cartan's formula for forms on normed spaces.
