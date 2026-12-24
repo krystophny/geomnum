@@ -31,3 +31,4 @@ import Geomnum.Numerics.Convergence
 import Geomnum.Numerics.LocalStep
 import Geomnum.Numerics.ChartStep
 import Geomnum.Dynamics.Birkhoff
+import Geomnum.Dynamics.UniqueErgodicity
