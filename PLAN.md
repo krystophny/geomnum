@@ -130,7 +130,7 @@ theorem), and a countable subcover of the chain parameters finishes the proof.
 - Birkhoff: $A_n g \to E[g\,|\,\text{invariant sets}]$ almost everywhere for $g \in L^1$ (`tendsto_birkhoffAverage_condExp`).
 - Unique ergodicity on a compact set: $A_n g \to \int g\,d\mu$ uniformly for continuous $g$ (`UniquelyErgodicOn.tendstoUniformlyOn_birkhoffAverage`).
 - Reversible maps $T\rho T = \rho$: averages of observables with $f\circ\rho = -f$ vanish on $\rho$-symmetric invariant sets (`UniquelyErgodicOn.tendsto_average_odd`, `ae_tendsto_average_odd`).
-- Diophantine rotations of the torus: the sums $\sum_{k<n}(g - \int g)(x + k\omega)$ stay bounded for smooth $g$ (cohomological equation).
+- Diophantine rotations of the torus: the sums $\sum_{k<n}(g - \int g)(x + k\omega)$ stay bounded for $g \in C^n$ with $n > \nu + d$ (`Diophantine.exists_solution`, example `diophantine_sqrt_two`), also along an invariant torus of a map that carries such a rotation (`abs_sum_invariantTorus_le`).
 
 ## Priority: SIMPLE, GORILLA and MEPHIT
 
