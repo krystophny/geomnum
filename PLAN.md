@@ -81,6 +81,11 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   mean shear per step at least $h/M$ and $|e^{2\pi i k\tau} - 1| \ge (h/M)|k|^{-\nu}$ has an invariant
   curve within $C\varepsilon$, for real-analytic exact symplectic $F$ with $|DF - 1| \le hM$. $C$ and the
   bound on $\varepsilon$ do not depend on $h$.
+- Invariant curves of the implicit midpoint rule near a closed orbit of period $T(E)$ of a real-analytic
+  Hamiltonian system with one degree of freedom (`exists_midpoint_invariant_curve`): for $T'(E) \ne 0$ and
+  every small $h$ with $|e^{2\pi i k h/T} - 1| \ge h\gamma|k|^{-\nu}$ there is a closed invariant curve within
+  $Ch^2$ of the orbit. The rule is an exact symplectic map (`HamTube.exists_midpoint_exactMap`), its shear per
+  step is $hs + O(h^2)$ (`norm_shear_sub_le`), and $\langle s\rangle = -T'(E)/T^3$ (`mean_twist`).
 - Step criterion of the implicit midpoint rule for a field with Lipschitz constant $L$: the bound
   $|h|L < 2$ is sharp, and the fixed-point iteration converges with the ratio $|h|L/2$. Newton's method converges
   quadratically for $|h|L_2|y_0 - m| < 2(2 - |h|L)$ (`Numerics.MidpointCriterion`). At an elliptic
