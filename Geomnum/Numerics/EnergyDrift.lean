@@ -76,8 +76,8 @@ theorem modAction_step (hω : ∀ u v, ω u v = -ω v u) (hA : SymplecticCoef ω
     (hn : 1 ≤ n) (hf : ContDiffOn ℝ n f U) (hH : ∀ y ∈ U, HasFDerivAt H (ω (f y)) y)
     (R : IsStepRegion A f n U V δ h₀ m L) {M : ℕ} (hM : 1 ≤ M) {h : ℝ} (hh : |h| < h₀) {x : E}
     (hγ : ∀ t ∈ Set.Icc (0 : ℝ) 1, newtonCurve ℝ (stepMap A b f δ h) M x t ∈ V) {ε B : ℝ}
-    (hR : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖defect (stepMap A b f δ) M (x, h) t‖ ≤ ε)
-    (hR' : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖deriv (defect (stepMap A b f δ) M (x, h)) t‖ ≤ ε)
+    (hR : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖orbitDefect (stepMap A b f δ) M (x, h) t‖ ≤ ε)
+    (hR' : ∀ t ∈ Set.Icc (0 : ℝ) 1, ‖deriv (orbitDefect (stepMap A b f δ) M (x, h)) t‖ ≤ ε)
     (hB : ∀ t ∈ Set.Icc (0 : ℝ) 1,
       ‖newtonCurve ℝ (stepMap A b f δ h) M (stepMap A b f δ h x) t‖ ≤ B)
     (hB' : ∀ t ∈ Set.Icc (0 : ℝ) 1,
