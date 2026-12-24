@@ -47,3 +47,9 @@ import Geomnum.Examples.SquareMesh
 import Geomnum.Analysis.CutOff
 import Geomnum.Flows.PeriodicLinear
 import Geomnum.Numerics.PowerBound
+import Geomnum.Numerics.NewtonCurve
+import Geomnum.Numerics.InterpolationDefect
+import Geomnum.Numerics.ExactStep
+import Geomnum.Numerics.StepMap
+import Geomnum.Numerics.ModifiedEnergy
+import Geomnum.Numerics.EnergyDrift
