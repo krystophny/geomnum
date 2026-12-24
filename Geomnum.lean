@@ -36,3 +36,4 @@ import Geomnum.Dynamics.Reversible
 import Geomnum.Dynamics.TorusFourier
 import Geomnum.Dynamics.Cohomological
 import Geomnum.Examples.SqrtTwoRotation
+import Geomnum.Dynamics.InvariantTorus
