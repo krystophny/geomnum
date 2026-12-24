@@ -159,6 +159,9 @@ zero trace, and determine the solution uniquely and continuously (`exists_unique
 `affine_bound`). Coefficients that degenerate at the boundary are treated in weighted spaces
 (`weightedGraph`, `hardy`).
 
+On a bounded planar open set, with any number of holes, every $C^1$ function is $\partial_1a_2 -
+\partial_2a_1$ of a $C^1$ field (`exists_curl_eq`).
+
 On a conforming triangular `Mesh` of a planar $\Omega$, piecewise $C^1$ fields whose traces
 agree across the interior edges lie in the graph space (`glue_isWeak`), and Green's formula
 holds with the boundary edges only (`sum_green`). The lowest-order Lagrange, Nédélec and

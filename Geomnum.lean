@@ -68,6 +68,7 @@ import Geomnum.Numerics.ComplexStep
 import Geomnum.Numerics.EnergyExponential
 import Geomnum.Flows.TimeDependent
 import Geomnum.DeRham.Periods
+import Geomnum.DeRham.PlanarCurl
 import Geomnum.Flows.ClosedOrbit
 import Geomnum.Flows.PeriodicFlow
 import Geomnum.Flows.ActionVariable
