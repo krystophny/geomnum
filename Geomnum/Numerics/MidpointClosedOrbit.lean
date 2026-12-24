@@ -19,10 +19,12 @@ with `e = 0`. `OrbitFamily` is a `C²` family of closed orbits `θ ↦ Y(θ, E)`
 `K` with `K(θ) ↦ K(θ + h/Θ(E))`, `|K - Y(·, E)| ≤ C h²` and `|H(K) - E| ≤ C h²`.
 
 `exists_invariant_curve_of_monodromy`: the same near one closed orbit, without a family. The twist
-condition is that the monodromy of the orbit is not the identity.
+condition is that the monodromy of the orbit is not the identity. `OrbitFamily.monodromy` derives it from
+`Θ'(E) ≠ 0`. The curves are real-analytic.
 -/
 
 open Set Metric Filter Topology
+open scoped ContDiff
 
 namespace Geomnum
 
@@ -303,6 +305,15 @@ theorem exists_complex_curve {W : Set (ℂ × ℂ)} {G : ℂ × ℂ → ℂ} {f 
     have := mem_closedBall.1 h1
     linarith
 
+/-- The real part of a holomorphic function on a strip is real-analytic on the real axis. -/
+theorem contDiff_re_of_strip {ρ : ℝ} (hρ : 0 < ρ) {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (strip ρ)) :
+    ContDiff ℝ ω fun θ : ℝ => (g θ).re := by
+  refine contDiff_iff_contDiffAt.2 fun θ => ?_
+  have h1 : ContDiffAt ℝ ω g θ := ((hg.analyticOnNhd (isOpen_strip ρ)) _
+    (ofReal_mem_strip hρ θ)).contDiffAt.restrict_scalars ℝ
+  exact Complex.reCLM.contDiff.contDiffAt.comp θ
+    (h1.comp θ Complex.ofRealCLM.contDiff.contDiffAt)
+
 /-- Invariant curves near the closed orbit `θ ↦ x(θ)` of period `T`, from a periodic solution `w` of
 `w' = T' f(x) + T Df(x) w` with `dH(w) = 1` and `T' ≠ 0`. -/
 theorem exists_invariant_curve_of_variation (ν : ℕ) (hU : IsOpen U)
@@ -315,7 +326,8 @@ theorem exists_invariant_curve_of_variation (ν : ℕ) (hU : IsOpen U)
       T • fderiv ℝ (canonicalField H) (x θ) (w θ)) θ) {γ : ℝ} (hγ : 0 < γ) :
     ∃ h₀ > 0, ∃ C > 0, ∀ h, 0 < h → h < h₀ →
       (∀ k : ℤ, k ≠ 0 → h * γ / |(k : ℝ)| ^ ν ≤ ‖harmonic k (h / T : ℝ) - 1‖) →
-      ∃ K K' : ℝ → ℝ × ℝ, (∀ θ, K (θ + 1) = K θ + (e, 0)) ∧ (∀ θ, HasDerivAt K (K' θ) θ) ∧
+      ∃ K K' : ℝ → ℝ × ℝ, ContDiff ℝ ω K ∧ (∀ θ, K (θ + 1) = K θ + (e, 0)) ∧
+        (∀ θ, HasDerivAt K (K' θ) θ) ∧
         (∀ θ, K' θ ≠ 0) ∧ (∀ θ, K θ ∈ U) ∧
         (∀ θ, IsMidpointStep (canonicalField H) h (K θ) (K (θ + h / T)) ∧
           (1 / 2 : ℝ) • (K θ + K (θ + h / T)) ∈ U) ∧
@@ -384,7 +396,8 @@ theorem exists_invariant_curve_of_variation (ν : ℕ) (hU : IsOpen U)
     exact hWU _ h1
   have hCC : C * h ^ 2 ≤ C * (1 + 2 * B) * h ^ 2 := by
     gcongr; exact le_mul_of_one_le_right hC.le (by linarith)
-  refine ⟨fun θ => ((X' θ).re, (Z' θ).re), fun θ => ((deriv X' θ).re, (deriv Z' θ).re), fun θ => ?_,
+  refine ⟨fun θ => ((X' θ).re, (Z' θ).re), fun θ => ((deriv X' θ).re, (deriv Z' θ).re),
+    (contDiff_re_of_strip hρ' c1.diffX).prodMk (contDiff_re_of_strip hρ' c1.perY.diff), fun θ => ?_,
     fun θ => ?_, fun θ h0 => ?_, hKU, fun θ => ?_, fun θ => ?_, fun θ => ?_, fun θ => ?_⟩
   · have h1 := c1.perX _ (hm θ)
     have h2 := c1.perY.per _ (hm θ)
@@ -443,7 +456,8 @@ theorem exists_invariant_curve_of_monodromy (ν : ℕ) (hU : IsOpen U)
     (hv0 : fderiv ℝ H (x 0) (v 0) = 1) (hv1 : v 1 ≠ v 0) {γ : ℝ} (hγ : 0 < γ) :
     ∃ h₀ > 0, ∃ C > 0, ∀ h, 0 < h → h < h₀ →
       (∀ k : ℤ, k ≠ 0 → h * γ / |(k : ℝ)| ^ ν ≤ ‖harmonic k (h / T : ℝ) - 1‖) →
-      ∃ K K' : ℝ → ℝ × ℝ, (∀ θ, K (θ + 1) = K θ + (e, 0)) ∧ (∀ θ, HasDerivAt K (K' θ) θ) ∧
+      ∃ K K' : ℝ → ℝ × ℝ, ContDiff ℝ ω K ∧ (∀ θ, K (θ + 1) = K θ + (e, 0)) ∧
+        (∀ θ, HasDerivAt K (K' θ) θ) ∧
         (∀ θ, K' θ ≠ 0) ∧ (∀ θ, K θ ∈ U) ∧
         (∀ θ, IsMidpointStep (canonicalField H) h (K θ) (K (θ + h / T)) ∧
           (1 / 2 : ℝ) • (K θ + K (θ + h / T)) ∈ U) ∧
@@ -582,6 +596,47 @@ theorem variation (F : OrbitFamily H U e I Y Θ) (hH : AnalyticOnNhd ℝ H U) {E
     refine h1.congr_deriv ?_
     rw [add_comm]; rfl
 
+/-- **Twist of a family.** For `Θ'(E) ≠ 0` the variational equation has a solution `v` with `dH(v) = 1` and
+`v(1) ≠ v(0)`, the hypothesis of `exists_invariant_curve_of_monodromy`. -/
+theorem monodromy (F : OrbitFamily H U e I Y Θ) (hH : AnalyticOnNhd ℝ H U)
+    (hU : IsOpen U) (hHe : ∀ y ∈ U, H (y + (e, 0)) = H y) {E : ℝ} (hE : E ∈ I) (hΘ : deriv Θ E ≠ 0) :
+    ∃ v : ℝ → ℝ × ℝ,
+      (∀ θ, HasDerivAt v (Θ E • fderiv ℝ (canonicalField H) (Y (θ, E)) (v θ)) θ) ∧
+        fderiv ℝ H (Y (0, E)) (v 0) = 1 ∧ v 1 ≠ v 0 := by
+  obtain ⟨w, w1, w2, w3⟩ := F.variation hH hE
+  have hH2 : ∀ θ, ContDiffAt ℝ 2 H (Y (θ, E)) := fun θ => (hH _ (F.mem θ E hE)).contDiffAt
+  have hfd : ∀ θ, HasDerivAt (fun θ => canonicalField H (Y (θ, E)))
+      (Θ E • fderiv ℝ (canonicalField H) (Y (θ, E)) (canonicalField H (Y (θ, E)))) θ := fun θ => by
+    have h1 := (hasFDerivAt_canonicalField (hH2 θ)).differentiableAt.hasFDerivAt.comp_hasDerivAt θ
+      (F.orbit θ E hE)
+    rwa [map_smul] at h1
+  refine ⟨fun θ => w θ - (θ * deriv Θ E) • canonicalField H (Y (θ, E)), fun θ => ?_, ?_, fun h => ?_⟩
+  · have h1 : HasDerivAt (fun θ : ℝ => θ * deriv Θ E) (deriv Θ E) θ := by
+      simpa using (hasDerivAt_id θ).mul_const (deriv Θ E)
+    refine (HasDerivAt.sub (w3 θ) (HasDerivAt.smul h1 (hfd θ))).congr_deriv ?_
+    rw [map_sub, map_smul]
+    module
+  · simpa using w1 0
+  · have h0 : canonicalField H (Y (0, E)) ≠ 0 := fun h0 => by
+      have h1 := w1 0
+      have h2 : w 0 = (w 0).1 • ((1 : ℝ), (0 : ℝ)) + (w 0).2 • ((0 : ℝ), (1 : ℝ)) := by ext <;> simp
+      rw [h2, map_add, map_smul, map_smul] at h1
+      have h3 := congrArg Prod.fst h0
+      have h4 := congrArg Prod.snd h0
+      simp only [canonicalField, Prod.fst_zero, Prod.snd_zero, neg_eq_zero] at h3 h4
+      rw [h3, h4] at h1
+      simp at h1
+    have e1 : canonicalField H (Y (1, E)) = canonicalField H (Y (0, E)) := by
+      have h1 := F.closed 0 E hE
+      rw [zero_add] at h1
+      have h2 : fderiv ℝ H (Y (0, E) + (e, 0)) = fderiv ℝ H (Y (0, E)) := by
+        rw [← fderiv_comp_add_right]
+        refine Filter.EventuallyEq.fderiv_eq ?_
+        filter_upwards [hU.mem_nhds (F.mem 0 E hE)] with z hz using hHe z hz
+      rw [h1]; simp only [canonicalField, h2]
+    simp only [w2, e1, one_mul, zero_mul, zero_smul, sub_zero, sub_eq_self, smul_eq_zero] at h
+    exact h.elim hΘ h0
+
 /-- **Invariant curves near an orbit of a family.** The twist condition is `Θ'(E) ≠ 0`. -/
 theorem exists_invariant_curve (ν : ℕ) (F : OrbitFamily H U e I Y Θ) (hU : IsOpen U)
     (hH : AnalyticOnNhd ℝ H U) (hUe : ∀ y, y + (e, 0) ∈ U ↔ y ∈ U)
@@ -589,7 +644,8 @@ theorem exists_invariant_curve (ν : ℕ) (F : OrbitFamily H U e I Y Θ) (hU : I
     (hγ : 0 < γ) :
     ∃ h₀ > 0, ∃ C > 0, ∀ h, 0 < h → h < h₀ →
       (∀ k : ℤ, k ≠ 0 → h * γ / |(k : ℝ)| ^ ν ≤ ‖harmonic k (h / Θ E : ℝ) - 1‖) →
-      ∃ K K' : ℝ → ℝ × ℝ, (∀ θ, K (θ + 1) = K θ + (e, 0)) ∧ (∀ θ, HasDerivAt K (K' θ) θ) ∧
+      ∃ K K' : ℝ → ℝ × ℝ, ContDiff ℝ ω K ∧ (∀ θ, K (θ + 1) = K θ + (e, 0)) ∧
+        (∀ θ, HasDerivAt K (K' θ) θ) ∧
         (∀ θ, K' θ ≠ 0) ∧ (∀ θ, K θ ∈ U) ∧
         (∀ θ, IsMidpointStep (canonicalField H) h (K θ) (K (θ + h / Θ E)) ∧
           (1 / 2 : ℝ) • (K θ + K (θ + h / Θ E)) ∈ U) ∧

@@ -89,10 +89,14 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   step is $hs + O(h^2)$ (`norm_shear_sub_le`), and $\langle s\rangle = -T'(E)/T^3$ (`mean_twist`).
 - The same for real-analytic $H$ on an open set of the $(q,p)$ plane and a $C^2$ family of closed orbits with
   the energy as parameter (`OrbitFamily.exists_invariant_curve`), or one closed orbit whose monodromy is not
-  the identity (`exists_invariant_curve_of_monodromy`), with $|H - E| \le Ch^2$ on the curve. The proof uses a global holomorphic extension
+  the identity (`exists_invariant_curve_of_monodromy`), with $|H - E| \le Ch^2$ on the curve. The curves are
+  real-analytic, and $T'(E) \ne 0$ implies the monodromy condition (`OrbitFamily.monodromy`). The proof uses a global holomorphic extension
   (`exists_global_extension`) and holomorphic solutions of the orbit equation (`exists_complex_curve`).
   The steps in $(0,s)$ that violate the Diophantine condition have measure at most $2\gamma s^2$ for
   $\nu \ge 2$ (`volume_resonant_le`).
+- A closed $C^1$ curve without self-intersection and with $x' \ne 0$, in the plane or on a cylinder, keeps this
+  property under perturbations that are small in $C^1$ (`Simple.exists_perturbation`). A periodic orbit has no
+  self-intersection over its least period (`simple_of_least_period`).
 - Step criterion of the implicit midpoint rule for a field with Lipschitz constant $L$: the bound
   $|h|L < 2$ is sharp, and the fixed-point iteration converges with the ratio $|h|L/2$. Newton's method converges
   quadratically for $|h|L_2|y_0 - m| < 2(2 - |h|L)$ (`Numerics.MidpointCriterion`). At an elliptic
