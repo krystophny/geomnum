@@ -86,6 +86,11 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   every small $h$ with $|e^{2\pi i k h/T} - 1| \ge h\gamma|k|^{-\nu}$ there is a closed invariant curve within
   $Ch^2$ of the orbit. The rule is an exact symplectic map (`HamTube.exists_midpoint_exactMap`), its shear per
   step is $hs + O(h^2)$ (`norm_shear_sub_le`), and $\langle s\rangle = -T'(E)/T^3$ (`mean_twist`).
+- The same for real-analytic $H$ on an open set of the $(q,p)$ plane and a $C^2$ family of closed orbits with
+  the energy as parameter (`OrbitFamily.exists_invariant_curve`), from a global holomorphic extension
+  (`exists_global_extension`) and holomorphic solutions of the orbit equation (`exists_complex_curve`).
+  The steps in $(0,s)$ that violate the Diophantine condition have measure at most $2\gamma s^2$ for
+  $\nu \ge 2$ (`volume_resonant_le`).
 - Step criterion of the implicit midpoint rule for a field with Lipschitz constant $L$: the bound
   $|h|L < 2$ is sharp, and the fixed-point iteration converges with the ratio $|h|L/2$. Newton's method converges
   quadratically for $|h|L_2|y_0 - m| < 2(2 - |h|L)$ (`Numerics.MidpointCriterion`). At an elliptic
