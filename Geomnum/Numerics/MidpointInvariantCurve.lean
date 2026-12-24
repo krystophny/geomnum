@@ -480,7 +480,8 @@ theorem exists_midpoint_invariant_curve (ν : ℕ) (Tb : HamTube W H f f' e B) (
     ∃ h₀ > 0, ∃ ρ' > 0, ∃ C > 0, ∀ h, 0 < h → h < h₀ →
       (∀ k : ℤ, k ≠ 0 → h * γ / |(k : ℝ)| ^ ν ≤ ‖harmonic k (h / T : ℝ) - 1‖) →
       ∃ X' Y' : ℂ → ℂ, CurveOn ρ' e X' Y' ∧
-        (∀ z ∈ strip ρ', IsMidpointStep f h (X' z, Y' z) (X' (z + (h / T : ℝ)), Y' (z + (h / T : ℝ)))) ∧
+        (∀ z ∈ strip ρ', IsMidpointStep f h (X' z, Y' z) (X' (z + (h / T : ℝ)), Y' (z + (h / T : ℝ))) ∧
+          (1 / 2 : ℝ) • ((X' z, Y' z) + (X' (z + (h / T : ℝ)), Y' (z + (h / T : ℝ)))) ∈ W) ∧
         (∀ z ∈ strip ρ', ‖((X' z, Y' z) : ℂ × ℂ) - (X z, Y z)‖ ≤ C * h ^ 2) ∧
         (∀ z ∈ strip ρ', ‖tangent X' Y' z - tangent X Y z‖ ≤ C * h ^ 2) ∧
         ∀ z ∈ strip ρ', tangent X' Y' z ≠ 0 := by
@@ -586,7 +587,7 @@ theorem exists_midpoint_invariant_curve (ν : ℕ) (Tb : HamTube W H f f' e B) (
       refine (g3 z hz).trans ((le_of_eq (mul_assoc _ _ _).symm).trans (le_trans ?_ k6))
       gcongr)
     rw [← g2 z hz]
-    exact (hFp _ hv).1
+    exact ⟨(hFp _ hv).1, (hFp _ hv).2.1⟩
   · rw [mul_assoc]; exact g3 z hz
   · rw [mul_assoc]; exact g4 z hz
 

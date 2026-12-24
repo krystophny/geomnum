@@ -84,3 +84,6 @@ import Geomnum.Dynamics.TwistNewton
 import Geomnum.Dynamics.TwistTheorem
 import Geomnum.Numerics.MidpointExactMap
 import Geomnum.Numerics.MidpointInvariantCurve
+import Geomnum.Dynamics.ComplexOrbit
+import Geomnum.Dynamics.ResonantSteps
+import Geomnum.Numerics.MidpointClosedOrbit
