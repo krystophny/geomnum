@@ -16,7 +16,10 @@ with `e = 0`. `OrbitFamily` is a `C²` family of closed orbits `θ ↦ Y(θ, E)`
 
 `OrbitFamily.exists_invariant_curve`: if `Θ'(E) ≠ 0`, then for every step `0 < h < h₀` with
 `|e^{2πikh/Θ(E)} - 1| ≥ h γ |k|^{-ν}`, `k ≠ 0`, the implicit midpoint rule has a closed invariant curve
-`K` with `K(θ) ↦ K(θ + h/Θ(E))` and `|K - Y(·, E)| ≤ C h²`.
+`K` with `K(θ) ↦ K(θ + h/Θ(E))`, `|K - Y(·, E)| ≤ C h²` and `|H(K) - E| ≤ C h²`.
+
+`exists_invariant_curve_of_monodromy`: the same near one closed orbit, without a family. The twist
+condition is that the monodromy of the orbit is not the identity.
 -/
 
 open Set Metric Filter Topology
@@ -58,7 +61,7 @@ theorem exists_hamTube (hU : IsOpen U) (hH : AnalyticOnNhd ℝ H U)
       HamTube W G (complexField G) (fderiv ℂ (complexField G)) e B ∧
       (∀ t, ball (ofReal₂ (x t)) (2 * R) ⊆ W) ∧
       (∀ y ∈ U, complexField G (ofReal₂ y) = ofReal₂ (canonicalField H y)) ∧
-      ∀ y, ofReal₂ y ∈ W → y ∈ U := by
+      (∀ y, ofReal₂ y ∈ W → y ∈ U) ∧ ∀ y ∈ U, G (ofReal₂ y) = H y := by
   obtain ⟨W, G, hWo, hG, hUW, hre, hper⟩ := exists_global_extension hU hH hUe hHe
   have hfr : ∀ y ∈ U, complexField G (ofReal₂ y) = ofReal₂ (canonicalField H y) := fun y hy =>
     complexField_ofReal₂ (hG _ (hUW y hy).1).differentiableAt (hH y hy).differentiableAt (hUW y hy).2
@@ -166,7 +169,8 @@ theorem exists_hamTube (hU : IsOpen U) (hH : AnalyticOnNhd ℝ H U)
         _ ≤ _ := by gcongr; rw [hB]; linarith
   suffices key : HamTube W' G f (fderiv ℂ f) e B from ⟨W', G, R, B, hR0, hb1.trans hbB, hfd ▸ key,
     fun t z hz => (hmem z).2 ⟨t, hz⟩, hfd ▸ hfr,
-    fun y hy => by simpa [rePart, ofReal₂] using hre _ (hb' _ hy).1 (isReal_ofReal₂ y)⟩
+    fun y hy => by simpa [rePart, ofReal₂] using hre _ (hb' _ hy).1 (isReal_ofReal₂ y),
+    fun y hy => (hUW y hy).2.eq_of_nhds⟩
   refine ⟨by rw [hW']; exact isOpen_iUnion fun _ => isOpen_ball,
     fun z hz => (hf z (hb' z hz).1).contDiffAt.contDiffWithinAt,
     fun z hz => (hf z (hb' z hz).1).differentiableAt.hasFDerivAt, fun z hz => ?_, fun z hz => ?_,
@@ -299,6 +303,221 @@ theorem exists_complex_curve {W : Set (ℂ × ℂ)} {G : ℂ × ℂ → ℂ} {f 
     have := mem_closedBall.1 h1
     linarith
 
+/-- Invariant curves near the closed orbit `θ ↦ x(θ)` of period `T`, from a periodic solution `w` of
+`w' = T' f(x) + T Df(x) w` with `dH(w) = 1` and `T' ≠ 0`. -/
+theorem exists_invariant_curve_of_variation (ν : ℕ) (hU : IsOpen U)
+    (hH : AnalyticOnNhd ℝ H U) (hUe : ∀ y, y + (e, 0) ∈ U ↔ y ∈ U)
+    (hHe : ∀ y ∈ U, H (y + (e, 0)) = H y) {T : ℝ} (hT : 0 < T) {x : ℝ → ℝ × ℝ}
+    (hxd : ∀ θ, HasDerivAt x (T • canonicalField H (x θ)) θ) (hxU : ∀ θ, x θ ∈ U)
+    (hxe : ∀ θ, x (θ + 1) = x θ + (e, 0)) {w : ℝ → ℝ × ℝ} {T' : ℝ} (hT' : T' ≠ 0)
+    (w1 : ∀ θ, fderiv ℝ H (x θ) (w θ) = 1) (w2 : w 1 = w 0)
+    (w3 : ∀ θ, HasDerivAt w (T' • canonicalField H (x θ) +
+      T • fderiv ℝ (canonicalField H) (x θ) (w θ)) θ) {γ : ℝ} (hγ : 0 < γ) :
+    ∃ h₀ > 0, ∃ C > 0, ∀ h, 0 < h → h < h₀ →
+      (∀ k : ℤ, k ≠ 0 → h * γ / |(k : ℝ)| ^ ν ≤ ‖harmonic k (h / T : ℝ) - 1‖) →
+      ∃ K K' : ℝ → ℝ × ℝ, (∀ θ, K (θ + 1) = K θ + (e, 0)) ∧ (∀ θ, HasDerivAt K (K' θ) θ) ∧
+        (∀ θ, K' θ ≠ 0) ∧ (∀ θ, K θ ∈ U) ∧
+        (∀ θ, IsMidpointStep (canonicalField H) h (K θ) (K (θ + h / T)) ∧
+          (1 / 2 : ℝ) • (K θ + K (θ + h / T)) ∈ U) ∧
+        (∀ θ, ‖K θ - x θ‖ ≤ C * h ^ 2) ∧ (∀ θ, ‖K' θ - T • canonicalField H (x θ)‖ ≤ C * h ^ 2) ∧
+        ∀ θ, |H (K θ) - H (x θ)| ≤ C * h ^ 2 := by
+  obtain ⟨W, G, R, B, hR, hB, Tb, hW, hfr, hWU, hGH⟩ := exists_hamTube hU hH hUe hHe
+    (x := x) (continuous_iff_continuousAt.2 fun θ => (hxd θ).continuousAt) hxU hxe
+  obtain ⟨ρ, hρ, X, Z, hK, hKr, horb, hKW⟩ := exists_complex_curve Tb hR hB hT hxd
+    (fun θ => hfr _ (hxU θ)) hxe hW
+  have hB0 : 0 < B := by linarith
+  have kW : ∀ z ∈ strip ρ, (X z, Z z) ∈ W := fun z hz =>
+    hKW z hz (mem_closedBall_self (by positivity))
+  -- `dH(w) = 1` and the variational equation in complex form
+  have hen : ∀ θ : ℝ, area (complexField G (X θ, Z θ)) (ofReal₂ (w θ)) = 1 := fun θ => by
+    rw [hKr, hfr _ (hxU θ)]
+    have h1 := w1 θ
+    have h2 : w θ = (w θ).1 • ((1 : ℝ), (0 : ℝ)) + (w θ).2 • ((0 : ℝ), (1 : ℝ)) := by ext <;> simp
+    rw [h2, map_add, map_smul, map_smul] at h1
+    simp only [area, canonicalField, ofReal₂, smul_eq_mul] at h1 ⊢
+    push_cast
+    have h3 : (((w θ).1 * fderiv ℝ H (x θ) (1, 0) + (w θ).2 * fderiv ℝ H (x θ) (0, 1) : ℝ) : ℂ)
+      = 1 := by exact_mod_cast h1
+    push_cast at h3
+    linear_combination h3
+  have hreg : ∀ θ : ℝ, complexField G (X θ, Z θ) ≠ 0 := fun θ h0 => by
+    have := hen θ
+    rw [h0] at this
+    simp [area] at this
+  obtain ⟨ρ₃, hρ₃, h3ρ, -, b, -, c, hc, n, -, δ, -, -, bd⟩ :=
+    exists_orbit_bounds Tb hB0 hT hρ hK horb kW hreg
+  have s3 : strip ρ₃ ⊆ strip ρ := strip_mono h3ρ
+  have hvar : ∀ θ : ℝ, HasDerivAt (fun θ => ofReal₂ (w θ))
+      ((T' : ℂ) • complexField G (X θ, Z θ) +
+        (T : ℂ) • fderiv ℂ (complexField G) (X θ, Z θ) (ofReal₂ (w θ))) θ := fun θ => by
+    have hy := hxU θ
+    have hyW : ofReal₂ (x θ) ∈ W := by rw [← hKr]; exact kW _ (ofReal_mem_strip hρ θ)
+    have h1 := ((Tb.deriv _ hyW).restrictScalars ℝ).comp (x θ) (hasFDerivAt_ofReal₂ (x θ))
+    have hc := (hasFDerivAt_canonicalField ((hH _ hy).contDiffAt (n := 2))).differentiableAt.hasFDerivAt
+    have h2 := (hasFDerivAt_ofReal₂ (canonicalField H (x θ))).comp (x θ) hc
+    have h3 := (h2.congr_of_eventuallyEq (by
+      filter_upwards [hU.mem_nhds hy] with y hy using hfr y hy)).unique h1
+    have h4 := congrArg (fun L : ℝ × ℝ →L[ℝ] ℂ × ℂ => L (w θ)) h3
+    have h5 : ofReal₂ (fderiv ℝ (canonicalField H) (x θ) (w θ)) =
+        fderiv ℂ (complexField G) (ofReal₂ (x θ)) (ofReal₂ (w θ)) := h4
+    refine ((hasFDerivAt_ofReal₂ (w θ)).comp_hasDerivAt θ (w3 θ)).congr_deriv ?_
+    rw [hKr, ← h5, hfr _ hy]
+    ext <;> simp [ofReal₂]
+  have htw := mean_twist Tb hT hρ₃ (hK.mono h3ρ) (fun z hz => horb z (s3 hz)) (fun z hz => kW z (s3 hz))
+    (fun z hz => norm_pos_iff.1 (hc.trans_le (bd z hz).2.1)) hvar hen (by rw [w2])
+  obtain ⟨h₀, hh₀, ρ', hρ', C, hC, main⟩ := exists_midpoint_invariant_curve ν Tb hB0 hT hρ
+    (half_pos hR) hK horb hKW hreg (by
+      rw [htw]
+      have h1 : (T : ℂ) ≠ 0 := by exact_mod_cast hT.ne'
+      have h2 : (T' : ℂ) ≠ 0 := by exact_mod_cast hT'
+      exact div_ne_zero (neg_ne_zero.2 h2) (pow_ne_zero 3 h1)) hγ
+  refine ⟨h₀, hh₀, C * (1 + 2 * B), by positivity, fun h hh hlt hdio => ?_⟩
+  obtain ⟨X', Z', c1, c2, c3, c4, c5, c6⟩ := main h hh hlt hdio
+  have hr : ∀ θ : ℝ, (X' θ, Z' θ) = ofReal₂ ((X' θ).re, (Z' θ).re) := fun θ =>
+    (isReal_curve c1 θ).eq_ofReal₂
+  have ht : ∀ θ : ℝ, tangent X' Z' θ = ofReal₂ ((deriv X' θ).re, (deriv Z' θ).re) := fun θ =>
+    (isReal_tangent c1 hρ' θ).eq_ofReal₂
+  have hm := ofReal_mem_strip hρ'
+  have hKU : ∀ θ : ℝ, ((X' θ).re, (Z' θ).re) ∈ U := fun θ => by
+    have h1 := (c6 _ (hm θ)).1
+    rw [hr] at h1
+    exact hWU _ h1
+  have hCC : C * h ^ 2 ≤ C * (1 + 2 * B) * h ^ 2 := by
+    gcongr; exact le_mul_of_one_le_right hC.le (by linarith)
+  refine ⟨fun θ => ((X' θ).re, (Z' θ).re), fun θ => ((deriv X' θ).re, (deriv Z' θ).re), fun θ => ?_,
+    fun θ => ?_, fun θ h0 => ?_, hKU, fun θ => ?_, fun θ => ?_, fun θ => ?_, fun θ => ?_⟩
+  · have h1 := c1.perX _ (hm θ)
+    have h2 := c1.perY.per _ (hm θ)
+    push_cast
+    rw [h1, h2]; simp
+  · have h1 := (c1.diffX.differentiableAt ((isOpen_strip ρ').mem_nhds (hm θ))).hasDerivAt
+    have h2 := c1.perY.hasDerivAt (hm θ)
+    exact h1.real_of_complex.prodMk h2.real_of_complex
+  · refine c5 _ (hm θ) ?_
+    have h1 : ((deriv X' θ).re, (deriv Z' θ).re) = (0 : ℝ × ℝ) := h0
+    rw [ht, h1]; simp [ofReal₂]
+  · obtain ⟨h1, h2⟩ := c2 _ (hm θ)
+    have e1 : (θ : ℂ) + ((h / T : ℝ) : ℂ) = ((θ + h / T : ℝ) : ℂ) := by push_cast; rfl
+    rw [e1, hr θ, hr (θ + h / T)] at h1 h2
+    show IsMidpointStep _ h ((X' θ).re, (Z' θ).re) ((X' ((θ + h / T : ℝ) : ℂ)).re,
+      (Z' ((θ + h / T : ℝ) : ℂ)).re) ∧ (1 / 2 : ℝ) • (((X' θ).re, (Z' θ).re) +
+        ((X' ((θ + h / T : ℝ) : ℂ)).re, (Z' ((θ + h / T : ℝ) : ℂ)).re)) ∈ U
+    generalize ((X' θ).re, (Z' θ).re) = p at *
+    generalize ((X' ((θ + h / T : ℝ) : ℂ)).re, (Z' ((θ + h / T : ℝ) : ℂ)).re) = q at *
+    have e2 : (1 / 2 : ℝ) • (ofReal₂ p + ofReal₂ q) = ofReal₂ ((1 / 2 : ℝ) • (p + q)) := by
+      ext <;> simp [ofReal₂]
+    rw [e2] at h2
+    rw [IsMidpointStep, e2, hfr _ (hWU _ h2), ← ofReal₂_add_smul] at h1
+    exact ⟨congrArg rePart h1, hWU _ h2⟩
+  · have h1 := c3 _ (hm θ)
+    rw [hr, hKr, ← ofReal₂_sub, norm_ofReal₂] at h1
+    exact h1.trans hCC
+  · have h1 := c4 _ (hm θ)
+    have h2 : (T : ℂ) • ofReal₂ (canonicalField H (x θ)) =
+        ofReal₂ (T • canonicalField H (x θ)) := by ext <;> simp [ofReal₂]
+    rw [ht, horb _ (ofReal_mem_strip hρ θ), hKr, hfr _ (hxU θ), h2, ← ofReal₂_sub, norm_ofReal₂] at h1
+    exact h1.trans hCC
+  · have h1 := (c6 _ (hm θ)).2
+    rw [hr, hKr, hGH _ (hKU θ), hGH _ (hxU θ), ← Complex.ofReal_sub, Complex.norm_real,
+      Real.norm_eq_abs] at h1
+    refine h1.trans ?_
+    have : 0 ≤ C * h ^ 2 := by positivity
+    linarith
+
+/-- Derivative of the canonical field applied to a vector. -/
+theorem fderiv_canonicalField_apply {y : ℝ × ℝ} (hH : ContDiffAt ℝ 2 H y) (v : ℝ × ℝ) :
+    fderiv ℝ (canonicalField H) y v = (hess H y (1, 0) (0, 1) * v.1 + hess H y (0, 1) (0, 1) * v.2,
+      -hess H y (1, 0) (1, 0) * v.1 - hess H y (1, 0) (0, 1) * v.2) := by
+  rw [(hasFDerivAt_canonicalField hH).fderiv]; simp [hamiltonianMatrix]
+
+/-- **Invariant curves of the implicit midpoint rule near one closed orbit.** `x(θ)`, `θ ∈ ℝ/ℤ`, is a
+closed orbit of period `T`. The twist condition is that a solution `v` of the variational equation
+`v' = T Df(x) v` with `dH(v) = 1` is not periodic, that is, the monodromy of the orbit is not the
+identity. -/
+theorem exists_invariant_curve_of_monodromy (ν : ℕ) (hU : IsOpen U)
+    (hH : AnalyticOnNhd ℝ H U) (hUe : ∀ y, y + (e, 0) ∈ U ↔ y ∈ U)
+    (hHe : ∀ y ∈ U, H (y + (e, 0)) = H y) {T : ℝ} (hT : 0 < T) {x : ℝ → ℝ × ℝ}
+    (hxd : ∀ θ, HasDerivAt x (T • canonicalField H (x θ)) θ) (hxU : ∀ θ, x θ ∈ U)
+    (hxe : ∀ θ, x (θ + 1) = x θ + (e, 0)) {v : ℝ → ℝ × ℝ}
+    (hv : ∀ θ, HasDerivAt v (T • fderiv ℝ (canonicalField H) (x θ) (v θ)) θ)
+    (hv0 : fderiv ℝ H (x 0) (v 0) = 1) (hv1 : v 1 ≠ v 0) {γ : ℝ} (hγ : 0 < γ) :
+    ∃ h₀ > 0, ∃ C > 0, ∀ h, 0 < h → h < h₀ →
+      (∀ k : ℤ, k ≠ 0 → h * γ / |(k : ℝ)| ^ ν ≤ ‖harmonic k (h / T : ℝ) - 1‖) →
+      ∃ K K' : ℝ → ℝ × ℝ, (∀ θ, K (θ + 1) = K θ + (e, 0)) ∧ (∀ θ, HasDerivAt K (K' θ) θ) ∧
+        (∀ θ, K' θ ≠ 0) ∧ (∀ θ, K θ ∈ U) ∧
+        (∀ θ, IsMidpointStep (canonicalField H) h (K θ) (K (θ + h / T)) ∧
+          (1 / 2 : ℝ) • (K θ + K (θ + h / T)) ∈ U) ∧
+        (∀ θ, ‖K θ - x θ‖ ≤ C * h ^ 2) ∧ (∀ θ, ‖K' θ - T • canonicalField H (x θ)‖ ≤ C * h ^ 2) ∧
+        ∀ θ, |H (K θ) - H (x θ)| ≤ C * h ^ 2 := by
+  have hH2 : ∀ θ, ContDiffAt ℝ 2 H (x θ) := fun θ => (hH _ (hxU θ)).contDiffAt
+  have hdH : ∀ (y u : ℝ × ℝ), fderiv ℝ H y u =
+      (canonicalField H y).1 * u.2 - (canonicalField H y).2 * u.1 := fun y u => by
+    have h2 : u = u.1 • ((1 : ℝ), (0 : ℝ)) + u.2 • ((0 : ℝ), (1 : ℝ)) := by ext <;> simp
+    nth_rewrite 1 [h2]
+    rw [map_add, map_smul, map_smul]
+    simp only [canonicalField, smul_eq_mul]; ring
+  have hfd : ∀ θ, HasDerivAt (fun θ => canonicalField H (x θ))
+      (T • fderiv ℝ (canonicalField H) (x θ) (canonicalField H (x θ))) θ := fun θ => by
+    have h1 := (hasFDerivAt_canonicalField (hH2 θ)).differentiableAt.hasFDerivAt.comp_hasDerivAt θ (hxd θ)
+    rwa [map_smul] at h1
+  -- `dH(v)` is constant
+  have hc : ∀ θ, fderiv ℝ H (x θ) (v θ) = 1 := fun θ => by
+    have hd : ∀ θ, HasDerivAt (fun θ => (canonicalField H (x θ)).1 * (v θ).2 -
+        (canonicalField H (x θ)).2 * (v θ).1) 0 θ := fun θ => by
+      have a1 : HasDerivAt (fun θ => (canonicalField H (x θ)).1) _ θ := (hfd θ).fst
+      have a2 : HasDerivAt (fun θ => (canonicalField H (x θ)).2) _ θ := (hfd θ).snd
+      have b1 : HasDerivAt (fun θ => (v θ).1) _ θ := (hv θ).fst
+      have b2 : HasDerivAt (fun θ => (v θ).2) _ θ := (hv θ).snd
+      refine (HasDerivAt.sub (HasDerivAt.mul a1 b2) (HasDerivAt.mul a2 b1)).congr_deriv ?_
+      simp only [ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', Prod.smul_fst, Prod.smul_snd,
+        smul_eq_mul, fderiv_canonicalField_apply (hH2 θ)]
+      ring
+    have h1 := is_const_of_deriv_eq_zero (fun θ => (hd θ).differentiableAt) (fun θ => (hd θ).deriv) θ 0
+    rw [hdH, h1, ← hdH, hv0]
+  have hx1 : x 1 = x 0 + (e, 0) := by have := hxe 0; rwa [zero_add] at this
+  have hper : ∀ y ∈ U, fderiv ℝ H (y + (e, 0)) = fderiv ℝ H y := fun y hy => by
+    rw [← fderiv_comp_add_right]
+    refine Filter.EventuallyEq.fderiv_eq ?_
+    filter_upwards [hU.mem_nhds hy] with z hz using hHe z hz
+  -- `v(1) - v(0)` is a multiple of the field
+  obtain ⟨κ, hκ⟩ : ∃ κ : ℝ, v 1 - v 0 = κ • canonicalField H (x 0) := by
+    have h1 := hc 1
+    have h0 := hc 0
+    rw [hx1, hper _ (hxU 0)] at h1
+    have h2 : fderiv ℝ H (x 0) (v 1 - v 0) = 0 := by rw [map_sub, h1, h0, sub_self]
+    rw [hdH] at h2 h0
+    generalize canonicalField H (x 0) = φ at *
+    generalize v 1 - v 0 = d at *
+    by_cases h3 : φ.1 = 0
+    · have h4 : φ.2 ≠ 0 := by rintro h4; rw [h3, h4] at h0; simp at h0
+      rw [h3] at h2
+      have h5 : d.1 = 0 := by
+        rcases mul_eq_zero.1 (show φ.2 * d.1 = 0 by linarith) with h | h
+        · exact absurd h h4
+        · exact h
+      exact ⟨d.2 / φ.2, Prod.ext (by simp [h3, h5]) (by simp [h4])⟩
+    · refine ⟨d.1 / φ.1, Prod.ext (by simp [h3]) ?_⟩
+      simp only [Prod.smul_snd, smul_eq_mul]
+      field_simp
+      linarith
+  have hκ0 : κ ≠ 0 := by
+    rintro rfl
+    rw [zero_smul, sub_eq_zero] at hκ
+    exact hv1 hκ
+  refine exists_invariant_curve_of_variation ν hU hH hUe hHe hT hxd hxU hxe (T' := -κ)
+    (w := fun θ => v θ - (θ * κ) • canonicalField H (x θ)) (neg_ne_zero.2 hκ0) (fun θ => ?_) ?_
+    (fun θ => ?_) hγ
+  · rw [map_sub, hc, map_smul, hdH _ (canonicalField H (x θ))]
+    simp only [smul_eq_mul]; ring
+  · have h1 : canonicalField H (x 1) = canonicalField H (x 0) := by
+      rw [hx1]; simp only [canonicalField, hper _ (hxU 0)]
+    simp only [h1, one_mul, zero_mul, zero_smul, sub_zero, ← hκ]
+    abel
+  · have h1 : HasDerivAt (fun θ : ℝ => θ * κ) κ θ := by simpa using (hasDerivAt_id θ).mul_const κ
+    refine (HasDerivAt.sub (hv θ) (HasDerivAt.smul h1 (hfd θ))).congr_deriv ?_
+    rw [map_sub, map_smul]
+    module
+
 /-- `C²` family of closed orbits `θ ↦ Y(θ, E)` with the energy `E` as parameter and period `Θ(E)`. -/
 structure OrbitFamily (H : ℝ × ℝ → ℝ) (U : Set (ℝ × ℝ)) (e : ℝ) (I : Set ℝ) (Y : ℝ × ℝ → ℝ × ℝ)
     (Θ : ℝ → ℝ) : Prop where
@@ -363,9 +582,7 @@ theorem variation (F : OrbitFamily H U e I Y Θ) (hH : AnalyticOnNhd ℝ H U) {E
     refine h1.congr_deriv ?_
     rw [add_comm]; rfl
 
-/-- **Invariant curves of the implicit midpoint rule.** Near the closed orbit of energy `E` with
-`Θ'(E) ≠ 0` the rule has a closed invariant curve for every small step that satisfies the Diophantine
-condition. -/
+/-- **Invariant curves near an orbit of a family.** The twist condition is `Θ'(E) ≠ 0`. -/
 theorem exists_invariant_curve (ν : ℕ) (F : OrbitFamily H U e I Y Θ) (hU : IsOpen U)
     (hH : AnalyticOnNhd ℝ H U) (hUe : ∀ y, y + (e, 0) ∈ U ↔ y ∈ U)
     (hHe : ∀ y ∈ U, H (y + (e, 0)) = H y) {E : ℝ} (hE : E ∈ I) (hΘ : deriv Θ E ≠ 0) {γ : ℝ}
@@ -373,101 +590,15 @@ theorem exists_invariant_curve (ν : ℕ) (F : OrbitFamily H U e I Y Θ) (hU : I
     ∃ h₀ > 0, ∃ C > 0, ∀ h, 0 < h → h < h₀ →
       (∀ k : ℤ, k ≠ 0 → h * γ / |(k : ℝ)| ^ ν ≤ ‖harmonic k (h / Θ E : ℝ) - 1‖) →
       ∃ K K' : ℝ → ℝ × ℝ, (∀ θ, K (θ + 1) = K θ + (e, 0)) ∧ (∀ θ, HasDerivAt K (K' θ) θ) ∧
-        (∀ θ, K' θ ≠ 0) ∧ (∀ θ, IsMidpointStep (canonicalField H) h (K θ) (K (θ + h / Θ E))) ∧
-        (∀ θ, ‖K θ - Y (θ, E)‖ ≤ C * h ^ 2) ∧
-        ∀ θ, ‖K' θ - Θ E • canonicalField H (Y (θ, E))‖ ≤ C * h ^ 2 := by
-  have hT := F.pos E hE
+        (∀ θ, K' θ ≠ 0) ∧ (∀ θ, K θ ∈ U) ∧
+        (∀ θ, IsMidpointStep (canonicalField H) h (K θ) (K (θ + h / Θ E)) ∧
+          (1 / 2 : ℝ) • (K θ + K (θ + h / Θ E)) ∈ U) ∧
+        (∀ θ, ‖K θ - Y (θ, E)‖ ≤ C * h ^ 2) ∧ (∀ θ, ‖K' θ - Θ E • canonicalField H (Y (θ, E))‖ ≤ C * h ^ 2) ∧
+        ∀ θ, |H (K θ) - E| ≤ C * h ^ 2 := by
   obtain ⟨w, w1, w2, w3⟩ := F.variation hH hE
-  have hxd := fun θ => F.orbit θ E hE
-  have hxU := fun θ => F.mem θ E hE
-  have hxe := fun θ => F.closed θ E hE
-  obtain ⟨W, G, R, B, hR, hB, Tb, hW, hfr, hWU⟩ := exists_hamTube hU hH hUe hHe
-    (x := fun θ => Y (θ, E)) (continuous_iff_continuousAt.2 fun θ => (hxd θ).continuousAt) hxU hxe
-  obtain ⟨ρ, hρ, X, Z, hK, hKr, horb, hKW⟩ := exists_complex_curve Tb hR hB hT hxd
-    (fun θ => hfr _ (hxU θ)) hxe hW
-  have hB0 : 0 < B := by linarith
-  have kW : ∀ z ∈ strip ρ, (X z, Z z) ∈ W := fun z hz =>
-    hKW z hz (mem_closedBall_self (by positivity))
-  generalize Θ E = T at *
-  -- `dH(w) = 1` and the variational equation in complex form
-  have hen : ∀ θ : ℝ, area (complexField G (X θ, Z θ)) (ofReal₂ (w θ)) = 1 := fun θ => by
-    rw [hKr, hfr _ (hxU θ)]
-    have h1 := w1 θ
-    have h2 : w θ = (w θ).1 • ((1 : ℝ), (0 : ℝ)) + (w θ).2 • ((0 : ℝ), (1 : ℝ)) := by ext <;> simp
-    rw [h2, map_add, map_smul, map_smul] at h1
-    simp only [area, canonicalField, ofReal₂, smul_eq_mul] at h1 ⊢
-    push_cast
-    have h3 : (((w θ).1 * fderiv ℝ H (Y (θ, E)) (1, 0) + (w θ).2 * fderiv ℝ H (Y (θ, E)) (0, 1) : ℝ) : ℂ)
-      = 1 := by exact_mod_cast h1
-    push_cast at h3
-    linear_combination h3
-  have hreg : ∀ θ : ℝ, complexField G (X θ, Z θ) ≠ 0 := fun θ h0 => by
-    have := hen θ
-    rw [h0] at this
-    simp [area] at this
-  obtain ⟨ρ₃, hρ₃, h3ρ, -, b, -, c, hc, n, -, δ, -, -, bd⟩ :=
-    exists_orbit_bounds Tb hB0 hT hρ hK horb kW hreg
-  have s3 : strip ρ₃ ⊆ strip ρ := strip_mono h3ρ
-  have hvar : ∀ θ : ℝ, HasDerivAt (fun θ => ofReal₂ (w θ))
-      (((deriv Θ E : ℝ) : ℂ) • complexField G (X θ, Z θ) +
-        (T : ℂ) • fderiv ℂ (complexField G) (X θ, Z θ) (ofReal₂ (w θ))) θ := fun θ => by
-    have hy := hxU θ
-    have hyW : ofReal₂ (Y (θ, E)) ∈ W := by rw [← hKr]; exact kW _ (ofReal_mem_strip hρ θ)
-    have h1 := ((Tb.deriv _ hyW).restrictScalars ℝ).comp (Y (θ, E)) (hasFDerivAt_ofReal₂ (Y (θ, E)))
-    have hc := (hasFDerivAt_canonicalField ((hH _ hy).contDiffAt (n := 2))).differentiableAt.hasFDerivAt
-    have h2 := (hasFDerivAt_ofReal₂ (canonicalField H (Y (θ, E)))).comp (Y (θ, E)) hc
-    have h3 := (h2.congr_of_eventuallyEq (by
-      filter_upwards [hU.mem_nhds hy] with y hy using hfr y hy)).unique h1
-    have h4 := congrArg (fun L : ℝ × ℝ →L[ℝ] ℂ × ℂ => L (w θ)) h3
-    have h5 : ofReal₂ (fderiv ℝ (canonicalField H) (Y (θ, E)) (w θ)) =
-        fderiv ℂ (complexField G) (ofReal₂ (Y (θ, E))) (ofReal₂ (w θ)) := h4
-    refine ((hasFDerivAt_ofReal₂ (w θ)).comp_hasDerivAt θ (w3 θ)).congr_deriv ?_
-    rw [hKr, ← h5, hfr _ hy]
-    ext <;> simp [ofReal₂]
-  have htw := mean_twist Tb hT hρ₃ (hK.mono h3ρ) (fun z hz => horb z (s3 hz)) (fun z hz => kW z (s3 hz))
-    (fun z hz => norm_pos_iff.1 (hc.trans_le (bd z hz).2.1)) hvar hen (by rw [w2])
-  obtain ⟨h₀, hh₀, ρ', hρ', C, hC, main⟩ := exists_midpoint_invariant_curve ν Tb hB0 hT hρ
-    (half_pos hR) hK horb hKW hreg (by
-      rw [htw]
-      have h1 : (T : ℂ) ≠ 0 := by exact_mod_cast hT.ne'
-      have h2 : ((deriv Θ E : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hΘ
-      exact div_ne_zero (neg_ne_zero.2 h2) (pow_ne_zero 3 h1)) hγ
-  refine ⟨h₀, hh₀, C, hC, fun h hh hlt hdio => ?_⟩
-  obtain ⟨X', Z', c1, c2, c3, c4, c5⟩ := main h hh hlt hdio
-  have hr : ∀ θ : ℝ, (X' θ, Z' θ) = ofReal₂ ((X' θ).re, (Z' θ).re) := fun θ =>
-    (isReal_curve c1 θ).eq_ofReal₂
-  have ht : ∀ θ : ℝ, tangent X' Z' θ = ofReal₂ ((deriv X' θ).re, (deriv Z' θ).re) := fun θ =>
-    (isReal_tangent c1 hρ' θ).eq_ofReal₂
-  have hm := ofReal_mem_strip hρ'
-  refine ⟨fun θ => ((X' θ).re, (Z' θ).re), fun θ => ((deriv X' θ).re, (deriv Z' θ).re), fun θ => ?_,
-    fun θ => ?_, fun θ h0 => ?_, fun θ => ?_, fun θ => ?_, fun θ => ?_⟩
-  · have h1 := c1.perX _ (hm θ)
-    have h2 := c1.perY.per _ (hm θ)
-    push_cast
-    rw [h1, h2]; simp
-  · have h1 := (c1.diffX.differentiableAt ((isOpen_strip ρ').mem_nhds (hm θ))).hasDerivAt
-    have h2 := c1.perY.hasDerivAt (hm θ)
-    exact h1.real_of_complex.prodMk h2.real_of_complex
-  · refine c5 _ (hm θ) ?_
-    have h1 : ((deriv X' θ).re, (deriv Z' θ).re) = (0 : ℝ × ℝ) := h0
-    rw [ht, h1]; simp [ofReal₂]
-  · obtain ⟨h1, h2⟩ := c2 _ (hm θ)
-    have e1 : (θ : ℂ) + ((h / T : ℝ) : ℂ) = ((θ + h / T : ℝ) : ℂ) := by push_cast; rfl
-    rw [e1, hr θ, hr (θ + h / T)] at h1 h2
-    show IsMidpointStep _ h ((X' θ).re, (Z' θ).re) ((X' ((θ + h / T : ℝ) : ℂ)).re, (Z' ((θ + h / T : ℝ) : ℂ)).re)
-    generalize ((X' θ).re, (Z' θ).re) = p at *
-    generalize ((X' ((θ + h / T : ℝ) : ℂ)).re, (Z' ((θ + h / T : ℝ) : ℂ)).re) = q at *
-    have e2 : (1 / 2 : ℝ) • (ofReal₂ p + ofReal₂ q) = ofReal₂ ((1 / 2 : ℝ) • (p + q)) := by
-      ext <;> simp [ofReal₂]
-    rw [e2] at h2
-    rw [IsMidpointStep, e2, hfr _ (hWU _ h2), ← ofReal₂_add_smul] at h1
-    exact congrArg rePart h1
-  · have h1 := c3 _ (hm θ)
-    rwa [hr, hKr, ← ofReal₂_sub, norm_ofReal₂] at h1
-  · have h1 := c4 _ (hm θ)
-    have h2 : (T : ℂ) • ofReal₂ (canonicalField H (Y (θ, E))) =
-        ofReal₂ (T • canonicalField H (Y (θ, E))) := by ext <;> simp [ofReal₂]
-    rwa [ht, horb _ (ofReal_mem_strip hρ θ), hKr, hfr _ (hxU θ), h2, ← ofReal₂_sub, norm_ofReal₂] at h1
+  have := exists_invariant_curve_of_variation ν hU hH hUe hHe (F.pos E hE)
+    (fun θ => F.orbit θ E hE) (fun θ => F.mem θ E hE) (fun θ => F.closed θ E hE) hΘ w1 w2 w3 hγ
+  simpa only [F.energy _ E hE] using this
 
 end OrbitFamily
 
