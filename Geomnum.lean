@@ -15,6 +15,7 @@ import Geomnum.Numerics.PartitionedRungeKutta
 import Geomnum.Numerics.StageEquations
 import Geomnum.Flows.InitialData
 import Geomnum.Flows.LinearODE
+import Geomnum.Flows.LinearGrowth
 import Geomnum.Flows.Presymplectic
 import Geomnum.Flows.PresymplecticMatrix
 import Geomnum.PiecewiseSmooth.CrossingDerivative

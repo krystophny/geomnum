@@ -74,6 +74,11 @@ at most $\tau^{K+1}/K!\,\|a^K\|\,\|az_0+b\|\,e^{\|a\|\tau}$
 one factor $\|a_1\|$: $\|a^{2m}\| \le (\|a_1\|(2\|a_0\|+\|a_1\|))^m$
 (`taylor_error_even`, `taylor_error_odd`).
 
+A scalar equation $\dot y = F(t,y)$ with $|F(t,y)| \le \beta|y| + \alpha$ and $F$
+Lipschitz in $y$ on bounded sets has a unique solution on all of $[a,b]$, and
+$y(a) \mapsto y(b)$ is an increasing bijection of $\mathbb{R}$
+(`exists_solution_of_linearGrowth`, `exists_flow_strictMono_bijective`).
+
 **F. Piecewise-smooth Hamiltonians.** $H$ continuous, smooth on both sides of a hypersurface with normal $n$, and the flow $f_\pm = J\nabla H_\pm$ crossing it transversally ($n^\top f_- \neq 0$). Continuity of $H$ gives $\nabla H_+ - \nabla H_- = \beta n$, so the derivative of the flow map jumps by the saltation matrix
 
 $$S = I + \frac{(f_+ - f_-)\,n^\top}{n^\top f_-} = I + \alpha\,J n n^\top, \qquad \alpha = \frac{\beta}{n^\top f_-},$$
