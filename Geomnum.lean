@@ -33,6 +33,7 @@ import Geomnum.Numerics.ChartStep
 import Geomnum.Dynamics.Birkhoff
 import Geomnum.Dynamics.UniqueErgodicity
 import Geomnum.Dynamics.Reversible
+import Geomnum.Dynamics.StrainedRotation
 import Geomnum.Dynamics.TorusFourier
 import Geomnum.Dynamics.Cohomological
 import Geomnum.Examples.SqrtTwoRotation
