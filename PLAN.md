@@ -73,6 +73,13 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
 - Implicit midpoint on a Banach space with a bilinear form $\omega$: exactly one step in a ball of
   radius $r$ where $|h|M\le 2r$ and $|h|L<2$, with $M$, $L$ bounds of $f$ and $Df$ on the ball
   (`exists_unique_midpoint`), and a symplectic local step map (`midpointStep_symplectic`).
+- Step criterion of the implicit midpoint rule for a field with Lipschitz constant $L$: the bound
+  $|h|L < 2$ is sharp, and the fixed-point iteration converges with the ratio $|h|L/2$. Newton's method converges
+  quadratically for $|h|L_2|y_0 - m| < 2(2 - |h|L)$ (`Numerics.MidpointCriterion`). At an elliptic
+  point the linear step is a rotation by $2\arctan(h\omega/2)$ for every $h$, with a relative
+  frequency error of at most $(h\omega)^2/12$ (`Numerics.MidpointOscillator`). For
+  $H = p^2/(2M) + U(q)$ with $U'$ of period $\lambda$ the phase portrait of the step repeats in $p$ with
+  the period $2M\lambda/h$, with resonant orbits at $p = Ml\lambda/h$ (`Numerics.StepResonance`).
 - Convergence: a local error $Ch^{p+1}$ gives the global error $CTe^{\kappa T}h^p$
   (`global_error`). Order one for $\sum b_i = 1$, order two if also
   $\sum_i b_i\sum_j a_{ij} = 1/2$ and the same for $\hat a$, on compact time intervals and open
