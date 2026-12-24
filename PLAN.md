@@ -44,6 +44,7 @@ dq\wedge dp$ with matrix $J$ is the canonical form, and $H, S, C : U \to
 
 - Poisson: $P(x)$ antisymmetric with the Jacobi identity, equations of motion $\dot x = P\nabla H$, Casimirs $C$ with $P\nabla C = 0$.
 - Presymplectic: closed $\omega$ of constant rank with $\ker\omega \neq 0$.
+- One-forms $R\,ds + P\,d\theta + Q\,d\varphi - H\,dt$ with $P, Q$ functions of $(s,\rho)$: equations of motion, the exact shift of the angles that removes $R$, the bound of the change of $H$ and, with a common symmetry of $R$ and $H$, the same orbit in $(s,\chi,\rho)$ at another speed (`lagrangeEq_radial_iff`, `lagrangeEq_shift_iff`, `abs_shift_hamiltonian_le`, `radial_same_orbit`).
 - Metric: $G(x)$ symmetric positive semidefinite.
 - Metriplectic: $\dot x = P\nabla H + G\nabla S$ with $P\nabla S = 0$ and $G\nabla H = 0$, so that $\dot H = 0$ and $\dot S \ge 0$.
 - Linear normal forms: $\det A = 1$ on $\mathrm{Sp}(2n)$, eigenvalues in reciprocal pairs, linear Darboux.
@@ -227,6 +228,7 @@ formula with the boundary term holds for every such operator (`box_green`).
 - A periodic orbit is uniquely ergodic, with the mean of its point masses as invariant measure (`uniquelyErgodicOn_periodicOrbit`).
 - Diophantine rotations of the torus: the sums $\sum_{k<n}(g - \int g)(x + k\omega)$ stay bounded for $g \in C^n$ with $n > \nu + d$ (`Diophantine.exists_solution`, example `diophantine_sqrt_two`), also along an invariant torus of a map that carries such a rotation (`abs_sum_invariantTorus_le`).
 - Nearly odd observables: if $|g(a-y)+g(y)| \le \varepsilon$ on the torus, then $|\langle g\rangle| \le \varepsilon/2$, and the sums along a sequence within $\eta$ of $g(y + k\omega)$ are at most $N(\eta + \varepsilon/2)$ plus a constant (`abs_torusMean_le_of_near_odd`, `abs_sum_le_of_near_quasiperiodic`).
+- The transport equation $\omega\cdot\nabla u = g$ on the torus: $\hat g(k) = 2\pi i\,(k\cdot\omega)\,\hat u(k)$, uniqueness, inherited symmetry, a bound of $u-\langle u\rangle$ under a Diophantine condition, no solution at a resonance and no bound uniform in $\omega$ (`transport_coeff`, `transport_unique`, `transport_translate`, `abs_transport_sub_mean_le`, `transport_no_solution`, `transport_not_uniform`).
 
 ## Priority: SIMPLE, GORILLA and MEPHIT
 
