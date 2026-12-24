@@ -152,6 +152,7 @@ and interpolation by edge circulations commutes with grad and curl (`circ_grad`,
 - Birkhoff: $A_n g \to E[g\,|\,\text{invariant sets}]$ almost everywhere for $g \in L^1$ (`tendsto_birkhoffAverage_condExp`).
 - Unique ergodicity on a compact set: $A_n g \to \int g\,d\mu$ uniformly for continuous $g$ (`UniquelyErgodicOn.tendstoUniformlyOn_birkhoffAverage`).
 - Reversible maps $T\rho T = \rho$: averages of observables with $f\circ\rho = -f$ vanish on $\rho$-symmetric invariant sets (`UniquelyErgodicOn.tendsto_average_odd`, `ae_tendsto_average_odd`).
+- A periodic orbit is uniquely ergodic, with the mean of its point masses as invariant measure (`uniquelyErgodicOn_periodicOrbit`).
 - Diophantine rotations of the torus: the sums $\sum_{k<n}(g - \int g)(x + k\omega)$ stay bounded for $g \in C^n$ with $n > \nu + d$ (`Diophantine.exists_solution`, example `diophantine_sqrt_two`), also along an invariant torus of a map that carries such a rotation (`abs_sum_invariantTorus_le`).
 
 ## Priority: SIMPLE, GORILLA and MEPHIT
