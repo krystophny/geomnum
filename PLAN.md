@@ -204,6 +204,9 @@ errors for $C^2$ fields are $O(h)$ in $H(\mathrm{curl})$ and $H^1$ (`norm_sub_ne
 Modulo gradients every Nédélec field has one representative that vanishes on a spanning tree
 of the edges (`Mesh.exists_unique_gauge`), and the curl–curl system on the cotree is uniquely
 solvable on a mesh without holes (`Mesh.exists_unique_gauged`).
+Inhomogeneous boundary data are classes modulo the fields with zero trace, with Céa's estimate for
+forms with and without a zeroth-order term (`cea_affine`, `cea_affine_of_poincare`). On a box, Green's
+formula with the boundary term holds for every such operator (`box_green`).
 
 **H. Discrete phase spaces and quantization.** For odd $N$ and prime $p$:
 

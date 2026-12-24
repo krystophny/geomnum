@@ -236,21 +236,23 @@ theorem gauged_eq_zero (hT : IsSpanningTree m.vsrc m.vtgt T) (hS : m.Disk Finset
 
 /-- **The gauged curl–curl system.** On a mesh without holes the system on the cotree edges has
 exactly one solution for every load `ℓ`. If `ℓ` vanishes on the curl-free Nédélec fields, that is
-if the ungauged system is solvable, then this is a solution of the ungauged system. -/
+if the ungauged system is solvable, then every solution of the gauged system solves the ungauged
+system. -/
 theorem exists_unique_gauged {N : Plane → ℝ →L[ℝ] ℝ} {cN : ℝ}
     (hN : IsElliptic volume Ω N cN) (hT : IsSpanningTree m.vsrc m.vtgt T)
     (hS : m.Disk Finset.univ)
     (ℓ : WithLp 2 (Lp (Vec 2) 2 (volume.restrict Ω) × Lp ℝ 2 (volume.restrict Ω)) →L[ℝ] ℝ) :
-    ∃! p, (p ∈ m.gaugedSpace T ∧ ∀ q ∈ m.gaugedSpace T,
+    (∃! p, p ∈ m.gaugedSpace T ∧ ∀ q ∈ m.gaugedSpace T,
       ∫ x in Ω, ⟪N x (p.snd x), q.snd x⟫_ℝ = ℓ q) ∧
-      ((∀ q ∈ m.nedelecSpace False, q.snd = 0 → ℓ q = 0) →
-        ∀ q ∈ m.nedelecSpace False, ∫ x in Ω, ⟪N x (p.snd x), q.snd x⟫_ℝ = ℓ q) := by
+    ∀ p : WithLp 2 (Lp (Vec 2) 2 (volume.restrict Ω) × Lp ℝ 2 (volume.restrict Ω)),
+      (∀ q ∈ m.gaugedSpace T, ∫ x in Ω, ⟪N x (p.snd x), q.snd x⟫_ℝ = ℓ q) →
+      (∀ q ∈ m.nedelecSpace False, q.snd = 0 → ℓ q = 0) →
+        ∀ q ∈ m.nedelecSpace False, ∫ x in Ω, ⟪N x (p.snd x), q.snd x⟫_ℝ = ℓ q := by
   have : CompleteSpace (m.gaugedSpace T) := FiniteDimensional.completeSpace ℝ _
   obtain ⟨C, hC⟩ := exists_poincare_of_finiteDimensional (m.gaugedSpace T)
-  obtain ⟨p, ⟨hp, hpe⟩, hu⟩ := exists_unique_weak_of_poincare hN (m.gaugedSpace T)
+  refine ⟨exists_unique_weak_of_poincare hN (m.gaugedSpace T)
     (fun p hp => hC p hp fun q hq h0 => by
-      rw [gauged_eq_zero hT hS hq h0]; simp) ℓ
-  refine ⟨p, ⟨⟨hp, hpe⟩, fun hℓ q hq => ?_⟩, fun p' hp' => hu p' hp'.1⟩
+      rw [gauged_eq_zero hT hS hq h0]; simp) ℓ, fun p hpe hℓ q hq => ?_⟩
   obtain ⟨c, hc, rfl⟩ := hq
   obtain ⟨c', ⟨⟨v, rfl⟩, hc'⟩, -⟩ := exists_unique_gauge hT c
   have hd : m.IsCochain (m.diff v) := m.isCochain_diff v
