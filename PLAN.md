@@ -70,6 +70,9 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
 - A solved step continues to a $C^n$ step map near its initial point, and the map is symplectic
   (`exists_local_step_symplectic`). For stages in a non-canonical chart $\chi$ the step map
   preserves $\chi^*\omega_0$ (`chart_step_symplectic`).
+- Implicit midpoint on a Banach space with a bilinear form $\omega$: exactly one step in a ball of
+  radius $r$ where $|h|M\le 2r$ and $|h|L<2$, with $M$, $L$ bounds of $f$ and $Df$ on the ball
+  (`exists_unique_midpoint`), and a symplectic local step map (`midpointStep_symplectic`).
 - Convergence: a local error $Ch^{p+1}$ gives the global error $CTe^{\kappa T}h^p$
   (`global_error`). Order one for $\sum b_i = 1$, order two if also
   $\sum_i b_i\sum_j a_{ij} = 1/2$ and the same for $\hat a$, on compact time intervals and open
