@@ -23,6 +23,9 @@ Let `A` be a bounded operator with `A² = -ω²`, `ω > 0`. The flow of `y' = A 
   by `θ` (`fderiv_step_elliptic`).
 * `hamiltonianMatrix_sq`: `A² = -(a c - b²)` for the linearized canonical equations with the
   second derivatives `a = H_qq`, `b = H_qp`, `c = H_pp`.
+* `exists_elliptic_step`: for a `C²` Hamiltonian of one degree of freedom, a critical point with
+  `ω² = H_qq H_pp - H_qp² > 0` and every real `h` there is a local `C¹` step map, and its derivative is the
+  rotation by `θ`.
 -/
 
 open Set Filter Topology
@@ -184,5 +187,64 @@ theorem hamiltonianMatrix_sq {a b c ω : ℝ} (hω : ω ^ 2 = a * c - b ^ 2) (v 
     hamiltonianMatrix a b c (hamiltonianMatrix a b c v) = -(ω ^ 2) • v := by
   rw [hω]
   ext <;> simp [hamiltonianMatrix] <;> ring
+
+/-- `1 - (h/2) A` is invertible for `A² = -ω²` and every real `h`. -/
+theorem isUnit_one_sub_of_sq {A : E →L[ℝ] E} {ω : ℝ} (hA : ∀ v, A (A v) = -(ω ^ 2) • v) (h : ℝ) :
+    IsUnit (1 - (h / 2) • A) := by
+  have hD : 1 + (h * ω / 2) ^ 2 ≠ 0 := by positivity
+  refine ⟨⟨1 - (h / 2) • A, (1 + (h * ω / 2) ^ 2)⁻¹ • (1 + (h / 2) • A), ?_, ?_⟩, rfl⟩ <;>
+  · ext v
+    simp only [mul_apply_eq_comp, sub_apply, add_apply, smul_apply, one_apply_eq_self, map_smul, map_add, map_sub, hA]
+    match_scalars <;> field_simp <;> ring
+
+/-- The canonical field `(∂_p H, -∂_q H)` of one degree of freedom. -/
+noncomputable def canonicalField (H : ℝ × ℝ → ℝ) (y : ℝ × ℝ) : ℝ × ℝ :=
+  (fderiv ℝ H y (0, 1), -fderiv ℝ H y (1, 0))
+
+/-- The second derivative `D²H(y)(u, v)`. -/
+noncomputable def hess (H : ℝ × ℝ → ℝ) (y u v : ℝ × ℝ) : ℝ := fderiv ℝ (fderiv ℝ H) y u v
+
+theorem hasFDerivAt_canonicalField {H : ℝ × ℝ → ℝ} {y : ℝ × ℝ} (hH : ContDiffAt ℝ 2 H y) :
+    HasFDerivAt (canonicalField H) (hamiltonianMatrix (hess H y (1, 0) (1, 0))
+      (hess H y (1, 0) (0, 1)) (hess H y (0, 1) (0, 1))) y := by
+  have h1 : HasFDerivAt (fderiv ℝ H) (fderiv ℝ (fderiv ℝ H) y) y :=
+    ((hH.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero).hasFDerivAt
+  have hs : hess H y (0, 1) (1, 0) = hess H y (1, 0) (0, 1) :=
+    (hH.isSymmSndFDerivAt (by simp)).eq (0, 1) (1, 0)
+  have h2 : ∀ v, HasFDerivAt (fun y => fderiv ℝ H y v)
+      ((ContinuousLinearMap.apply ℝ ℝ v).comp (fderiv ℝ (fderiv ℝ H) y)) y := fun v =>
+    (ContinuousLinearMap.apply ℝ ℝ v).hasFDerivAt.comp y h1
+  refine HasFDerivAt.congr_fderiv (HasFDerivAt.prodMk (h2 (0, 1)) (HasFDerivAt.neg (h2 (1, 0)))) ?_
+  have e : ∀ u v : ℝ × ℝ, fderiv ℝ (fderiv ℝ H) y u v =
+      u.1 * hess H y (1, 0) v + u.2 * hess H y (0, 1) v := fun u v => by
+    have : u = u.1 • ((1 : ℝ), (0 : ℝ)) + u.2 • ((0 : ℝ), (1 : ℝ)) := by ext <;> simp
+    conv_lhs => rw [this, map_add, map_smul, map_smul]
+    rfl
+  refine ContinuousLinearMap.ext fun u => ?_
+  ext
+  · show fderiv ℝ (fderiv ℝ H) y u (0, 1) = _
+    rw [e]; simp [hamiltonianMatrix]; ring
+  · show -fderiv ℝ (fderiv ℝ H) y u (1, 0) = _
+    rw [e, hs]; simp [hamiltonianMatrix]; ring
+
+/-- **Linear stability at an elliptic point for every `h`.** -/
+theorem exists_elliptic_step {H : ℝ × ℝ → ℝ} {y : ℝ × ℝ} (hH : ContDiffAt ℝ 2 H y)
+    (hy : canonicalField H y = 0) {ω : ℝ} (hω : 0 < ω) (hω2 : ω ^ 2 =
+      hess H y (1, 0) (1, 0) * hess H y (0, 1) (0, 1) - hess H y (1, 0) (0, 1) ^ 2) (h : ℝ) :
+    ∃ Ψ : ℝ × ℝ → ℝ × ℝ, Ψ y = y ∧ ContDiffAt ℝ 1 Ψ y ∧
+      (∀ᶠ x in 𝓝 y, IsMidpointStep (canonicalField H) h x (Ψ x)) ∧
+      ∀ v, fderiv ℝ Ψ y v = Real.cos (midpointAngle h ω) • v + (Real.sin (midpointAngle h ω) / ω) •
+        hamiltonianMatrix (hess H y (1, 0) (1, 0)) (hess H y (1, 0) (0, 1))
+          (hess H y (0, 1) (0, 1)) v := by
+  have hd := hasFDerivAt_canonicalField hH
+  have hsq := hamiltonianMatrix_sq hω2
+  have hf : ContDiffAt ℝ 1 (canonicalField H) y := by
+    have h1 := hH.fderiv_right (m := 1) (by norm_num)
+    exact (h1.clm_apply contDiffAt_const).prodMk (h1.clm_apply contDiffAt_const).neg
+  obtain ⟨Ψ, h1, h2, h3⟩ := exists_local_midpointStep_of_isUnit (z := y) (m := y) (h := h)
+    one_ne_zero hf (by rw [hy]; simp) (by rw [hd.fderiv]; exact isUnit_one_sub_of_sq hsq h)
+  have h0 : Ψ y = y := by rw [h1]; module
+  exact ⟨Ψ, h0, h2, h3,
+    fderiv_step_elliptic hω.ne' hsq h0 hd (h2.differentiableAt one_ne_zero) h3⟩
 
 end Geomnum

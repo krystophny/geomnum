@@ -106,15 +106,15 @@ lemma isUnit_one_sub_half_smul [CompleteSpace E] {A : E →L[ℝ] E} {h : ℝ} (
   linarith
 
 /-- **Local step map.** Let `m` solve the midpoint equation for `z`, let `f` be `Cⁿ` near `m` with
-`n ≥ 1`, and let `|h| ‖Df(m)‖ < 2`. There is a map `Ψ`, `Cⁿ` near `z`, whose values are the steps of
-the rule. -/
-theorem exists_local_midpointStep [CompleteSpace E] {f : E → E} {h : ℝ} {z m : E}
+`n ≥ 1`, and let `1 - (h/2) Df(m)` be invertible. There is a map `Ψ`, `Cⁿ` near `z`, whose values are
+the steps of the rule. -/
+theorem exists_local_midpointStep_of_isUnit [CompleteSpace E] {f : E → E} {h : ℝ} {z m : E}
     {n : WithTop ℕ∞} (hn : n ≠ 0) (hf : ContDiffAt ℝ n f m) (hm : m = z + (h / 2) • f m)
-    (hA : |h| * ‖fderiv ℝ f m‖ < 2) :
+    (hA : IsUnit (1 - (h / 2) • fderiv ℝ f m)) :
     ∃ Ψ : E → E, Ψ z = (2 : ℝ) • m - z ∧ ContDiffAt ℝ n Ψ z ∧
       ∀ᶠ y in 𝓝 z, IsMidpointStep f h y (Ψ y) := by
   set A := fderiv ℝ f m
-  obtain ⟨u, hu⟩ := isUnit_one_sub_half_smul hA
+  obtain ⟨u, hu⟩ := hA
   set G : E → E := fun y => y - (h / 2) • f y with hG
   have hGc : ContDiffAt ℝ n G m := contDiffAt_id.sub (contDiffAt_const.smul hf)
   let A' : E ≃L[ℝ] E := ContinuousLinearEquiv.unitsEquiv ℝ E u
@@ -139,6 +139,14 @@ theorem exists_local_midpointStep [CompleteSpace E] {f : E → E} {h : ℝ} {z m
   refine isMidpointStep_of_midpoint ?_
   have : hGc.localInverse hGd hn y - (h / 2) • f (hGc.localInverse hGd hn y) = y := hy
   exact sub_eq_iff_eq_add.1 this
+
+/-- The local step map for `|h| ‖Df(m)‖ < 2`. -/
+theorem exists_local_midpointStep [CompleteSpace E] {f : E → E} {h : ℝ} {z m : E}
+    {n : WithTop ℕ∞} (hn : n ≠ 0) (hf : ContDiffAt ℝ n f m) (hm : m = z + (h / 2) • f m)
+    (hA : |h| * ‖fderiv ℝ f m‖ < 2) :
+    ∃ Ψ : E → E, Ψ z = (2 : ℝ) • m - z ∧ ContDiffAt ℝ n Ψ z ∧
+      ∀ᶠ y in 𝓝 z, IsMidpointStep f h y (Ψ y) :=
+  exists_local_midpointStep_of_isUnit hn hf hm (isUnit_one_sub_half_smul hA)
 
 /-- **Symplecticity.** Let `Ψ` be differentiable at `z`, let its values near `z` be steps of the
 rule, and let `m = (z + Ψ z)/2`. If `Df(m)` is infinitesimally symplectic for the bilinear form
