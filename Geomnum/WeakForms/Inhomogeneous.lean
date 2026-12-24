@@ -171,6 +171,54 @@ theorem cea_affine (hN : IsElliptic μ Ω N cN) (hM : IsElliptic μ Ω M cM) :
   simp only [hB, mkQ_eq_iff_sub_mem]
   exact exists_cea hc hco
 
+/-- **Céa's estimate with boundary data** for a form in the derivatives only, on a space `V_h` with
+a Poincaré inequality. The constant depends only on `N` and the Poincaré constant. If `p` and `p_h`
+satisfy the same equations on `V_h`, then `p_h` is as close to `p` as any element of `p_h + V_h`, up
+to the constant. -/
+theorem cea_affine_of_poincare (hN : IsElliptic μ Ω N cN) (C : ℝ) :
+    ∃ K, 0 ≤ K ∧ ∀ (Vh : Submodule ℝ 𝓛), (∀ q ∈ Vh, ‖q.fst‖ ≤ C * ‖q.snd‖) → ∀ p ph : 𝓛,
+      (∀ q ∈ Vh, ∫ x in Ω, ⟪N x (p.snd x), q.snd x⟫_ℝ ∂μ =
+        ∫ x in Ω, ⟪N x (ph.snd x), q.snd x⟫_ℝ ∂μ) →
+      ∀ v, Vh.mkQ v = Vh.mkQ ph → ‖p - ph‖ ≤ K * ‖p - v‖ := by
+  set A := coefOp N hN.bounded
+  have hcN := hN.pos
+  refine ⟨1 + (|C| + 1) * (‖A‖ / cN), by positivity, fun Vh hV p ph h v hv => ?_⟩
+  simp only [← inner_coefOp hN.bounded] at h
+  have hm := (mkQ_eq_iff_sub_mem Vh v ph).1 hv
+  set e := v - ph with he
+  have hsnd : ‖(p - v).snd‖ ≤ ‖p - v‖ := by
+    refine le_of_sq_le_sq ?_ (norm_nonneg _)
+    rw [WithLp.prod_norm_sq_eq_of_L2]
+    nlinarith [sq_nonneg ‖(p - v).fst‖]
+  have h1 : ⟪A e.snd, e.snd⟫_ℝ = -⟪A (p - v).snd, e.snd⟫_ℝ := by
+    have h2 := h e hm
+    rw [he, WithLp.sub_snd v, WithLp.sub_snd p, map_sub, map_sub, inner_sub_left, inner_sub_left,
+      ← WithLp.sub_snd v, ← he, ← h2]
+    ring
+  have h3 : cN * ‖e.snd‖ ^ 2 ≤ ‖A‖ * ‖p - v‖ * ‖e.snd‖ := by
+    calc cN * ‖e.snd‖ ^ 2 ≤ ⟪A e.snd, e.snd⟫_ℝ := hN.coercive _
+      _ ≤ ‖A (p - v).snd‖ * ‖e.snd‖ := by
+        rw [h1]; exact (neg_le_abs _).trans (abs_real_inner_le_norm _ _)
+      _ ≤ _ := mul_le_mul_of_nonneg_right ((A.le_opNorm _).trans
+        (mul_le_mul_of_nonneg_left hsnd (norm_nonneg _))) (norm_nonneg _)
+  have h4 : ‖e.snd‖ ≤ ‖A‖ / cN * ‖p - v‖ := by
+    rcases (norm_nonneg e.snd).eq_or_lt with h5 | h5
+    · rw [← h5]; positivity
+    · rw [div_mul_eq_mul_div, le_div_iff₀ hcN]
+      refine le_of_mul_le_mul_right ?_ h5
+      linarith
+  have h5 : ‖e.fst‖ ≤ |C| * ‖e.snd‖ :=
+    (hV _ hm).trans (mul_le_mul_of_nonneg_right (le_abs_self C) (norm_nonneg _))
+  have h6 : ‖e‖ ≤ ‖e.fst‖ + ‖e.snd‖ := by
+    refine le_of_sq_le_sq ?_ (by positivity)
+    rw [WithLp.prod_norm_sq_eq_of_L2]
+    nlinarith [norm_nonneg e.fst, norm_nonneg e.snd]
+  calc ‖p - ph‖ = ‖(p - v) + e‖ := by rw [he]; congr 1; abel
+    _ ≤ ‖p - v‖ + ‖e‖ := norm_add_le _ _
+    _ ≤ ‖p - v‖ + (|C| + 1) * ‖e.snd‖ := by linarith
+    _ ≤ ‖p - v‖ + (|C| + 1) * (‖A‖ / cN * ‖p - v‖) := by gcongr
+    _ = _ := by ring
+
 /-- **Continuous dependence** on the load and on the boundary data in the quotient norm. -/
 theorem affine_bound (hN : IsElliptic μ Ω N cN) (hM : IsElliptic μ Ω M cM) :
     ∃ K, 0 ≤ K ∧ ∀ (V : Submodule ℝ 𝓛) (ℓ : 𝓛 →L[ℝ] ℝ) (p : 𝓛),
