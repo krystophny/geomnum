@@ -125,6 +125,13 @@ theorem), and a countable subcover of the chain parameters finishes the proof.
 
 **I. Symplectic manifolds.** $\Omega^k(M)$, Darboux, the cotangent bundle with $\omega = -d\theta$, Hamiltonian vector fields, momentum maps, reduction. Blocked until Mathlib has forms on manifolds.
 
+**J. Long-time averages.** For a map $T$ with an invariant probability measure $\mu$ and the averages $A_n g = \frac1n\sum_{k<n} g\circ T^k$:
+
+- Birkhoff: $A_n g \to E[g\,|\,\text{invariant sets}]$ almost everywhere for $g \in L^1$ (`tendsto_birkhoffAverage_condExp`).
+- Unique ergodicity on a compact set: $A_n g \to \int g\,d\mu$ uniformly for continuous $g$ (`UniquelyErgodicOn.tendstoUniformlyOn_birkhoffAverage`).
+- Reversible maps $T\rho T = \rho$: averages of observables with $f\circ\rho = -f$ vanish on $\rho$-symmetric invariant sets (`UniquelyErgodicOn.tendsto_average_odd`, `ae_tendsto_average_odd`).
+- Diophantine rotations of the torus: the sums $\sum_{k<n}(g - \int g)(x + k\omega)$ stay bounded for smooth $g$ (cohomological equation).
+
 ## Priority: SIMPLE, GORILLA and MEPHIT
 
 The first goal is complete proofs of every exact claim in the papers behind
