@@ -55,12 +55,12 @@ theorem gronwallBound_zero_eq_mul (K ε x : ℝ) :
   unfold gronwallBound; split_ifs <;> ring
 
 /-- Two trajectories that start `η` apart, with `η e^{C(b-a)} < r`, stay within the tube
-of radius `r` around the first, where `f` is `C`-Lipschitz on each ball, and their
+of radius `r` around the first, where `f t` is `C`-Lipschitz on each ball, and their
 distance grows at most like `η e^{C(t-a)}`. -/
-theorem dist_le_of_tube {f : E → E} {φ ψ : ℝ → E} {a b r : ℝ} {C : ℝ≥0}
-    (hlip : ∀ t ∈ Icc a b, LipschitzOnWith C f (closedBall (φ t) r))
-    (hφ : ∀ t ∈ Icc a b, HasDerivWithinAt φ (f (φ t)) (Icc a b) t)
-    (hψ : ∀ t ∈ Icc a b, HasDerivWithinAt ψ (f (ψ t)) (Icc a b) t)
+theorem dist_le_of_tube {f : ℝ → E → E} {φ ψ : ℝ → E} {a b r : ℝ} {C : ℝ≥0}
+    (hlip : ∀ t ∈ Icc a b, LipschitzOnWith C (f t) (closedBall (φ t) r))
+    (hφ : ∀ t ∈ Icc a b, HasDerivWithinAt φ (f t (φ t)) (Icc a b) t)
+    (hψ : ∀ t ∈ Icc a b, HasDerivWithinAt ψ (f t (ψ t)) (Icc a b) t)
     (hsmall : dist (ψ a) (φ a) * Real.exp (C * (b - a)) < r) :
     ∀ t ∈ Icc a b, dist (ψ t) (φ t) ≤ dist (ψ a) (φ a) * Real.exp (C * (t - a)) := by
   set η := dist (ψ a) (φ a)
@@ -75,7 +75,7 @@ theorem dist_le_of_tube {f : E → E} {φ ψ : ℝ → E} {a b r : ℝ} {C : ℝ
     intro τ hτ hin
     have hsub : Icc a τ ⊆ Icc a b := Icc_subset_Icc le_rfl hτ.2
     have hsub' : ∀ t ∈ Ico a τ, t ∈ Ico a b := fun t ht => ⟨ht.1, ht.2.trans_le hτ.2⟩
-    exact dist_le_of_trajectories_ODE_of_mem (v := fun _ => f)
+    exact dist_le_of_trajectories_ODE_of_mem (v := f)
       (s := fun t => closedBall (φ t) r)
       (fun t ht => hlip t (Ico_subset_Icc_self (hsub' t ht))) (hψc.mono hsub)
       (fun t ht => (hψ t (Ico_subset_Icc_self (hsub' t ht))).mono_of_mem_nhdsWithin
@@ -179,7 +179,7 @@ theorem norm_sub_sub_le_of_variational (hab : a ≤ b) (hU : IsOpen U)
   have hηE : η * E₁ < δ := by
     rw [mem_ball, dist_eq_norm] at hxb; exact (lt_div_iff₀ hE₁).1 hxb
   have hmem : ∀ t ∈ Icc a b, φ x₀ t ∈ φ x₀ '' Icc a b := fun t ht => ⟨t, ht, rfl⟩
-  have htube := dist_le_of_tube (fun t ht => (hlip _ (hmem t ht)).mono
+  have htube := dist_le_of_tube (f := fun _ => f) (fun t ht => (hlip _ (hmem t ht)).mono
       (closedBall_subset_closedBall hδr)) hφ0 hx
     (by rw [hxa, h0, dist_eq_norm]; exact hηE)
   rw [hxa, h0, dist_eq_norm] at htube
@@ -332,7 +332,7 @@ theorem eventually_norm_sub_le (hU : IsOpen U)
   filter_upwards [hφ, ball_mem_nhds x₀ (div_pos hr' hE₁)] with x ⟨hxa, hx⟩ hxb
   have hηE : ‖x - x₀‖ * E₁ < r' := by
     rw [mem_ball, dist_eq_norm] at hxb; exact (lt_div_iff₀ hE₁).1 hxb
-  have htube := dist_le_of_tube (fun t ht => (hlip _ ⟨t, ht, rfl⟩).mono
+  have htube := dist_le_of_tube (f := fun _ => f) (fun t ht => (hlip _ ⟨t, ht, rfl⟩).mono
       (closedBall_subset_closedBall (min_le_right ρ r))) hφ0 hx
     (by rw [hxa, h0, dist_eq_norm]; exact hηE)
   intro t ht
@@ -580,7 +580,7 @@ theorem eventually_exists_solution (hab : a ≤ b) (hU : IsOpen U)
     have hsub : Icc a s ⊆ Icc a b := Icc_subset_Icc le_rfl hs.2
     have hexp : Real.exp (C * (s - a)) ≤ E₁ :=
       Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (by linarith [hs.2]) C.2)
-    have hd := dist_le_of_tube (a := a) (b := s) (r := r) (C := C)
+    have hd := dist_le_of_tube (f := fun _ => f) (a := a) (b := s) (r := r) (C := C)
       (fun t ht => hlip _ (hmem t (hsub ht))) (fun t ht => (hψ t (hsub ht)).mono hsub) hγ
       (by rw [h0]; nlinarith [dist_nonneg (x := x) (y := ψ a)]) s ⟨hs.1, le_rfl⟩
     rw [h0] at hd
