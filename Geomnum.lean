@@ -44,3 +44,4 @@ import Geomnum.WeakForms.Triangle
 import Geomnum.WeakForms.Mesh
 import Geomnum.WeakForms.Elements
 import Geomnum.Examples.SquareMesh
+import Geomnum.Analysis.CutOff
