@@ -28,3 +28,5 @@ import Geomnum.PiecewiseSmooth.ExceptionalSet
 import Geomnum.Flows.Reversible
 import Geomnum.Numerics.OneStep
 import Geomnum.Numerics.Convergence
+import Geomnum.Numerics.LocalStep
+import Geomnum.Numerics.ChartStep
