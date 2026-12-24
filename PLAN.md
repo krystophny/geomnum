@@ -67,6 +67,10 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
 - A step as a relation between `x` and `y` through stages in a domain (`IsStep`), with a
   unique solution in a ball for small steps. Symmetric methods, and reversible step maps
   $\Psi\circ\rho\circ\Psi = \rho$ (`IsStep.symm`, `reversible_map`).
+- Convergence: a local error $Ch^{p+1}$ gives the global error $CTe^{\kappa T}h^p$
+  (`global_error`). Order one for $\sum b_i = 1$, order two if also
+  $\sum_i b_i\sum_j a_{ij} = 1/2$ and the same for $\hat a$, on compact time intervals and open
+  domains (`convergence_order_one`, `convergence_order_two`).
 - Backward error analysis with a modified Hamiltonian.
 
 **E. Flows.** Group law, variational equation, $\Phi_t^*\omega = \omega$, Liouville volume preservation, Noether correspondence. Cartan's formula for forms on normed spaces.
