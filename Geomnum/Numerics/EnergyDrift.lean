@@ -192,14 +192,14 @@ def IsOrbit (A : Fin s → Fin s → E →L[ℝ] E) (b : Fin s → ℝ) (f : E �
 theorem energy_drift_aux (hω : ∀ u v, ω u v = -ω v u) (hA : SymplecticCoef ω A b)
     (hU : IsOpen U) (hK : IsCompact K) {M : ℕ} (hM : 1 ≤ M)
     (hf : ContDiffOn ℝ (2 * M + 3 : ℕ) f U) (hH : ∀ y ∈ U, HasFDerivAt H (ω (f y)) y) {V : Set E}
-    (hKV : K ⊆ V) {δ h₀ m L : ℝ} (hh₀ : 0 < h₀) (hm0 : 0 ≤ m)
+    (hKV : K ⊆ V) {δ h₀ m L : ℝ} (hδ : 0 < δ) (hh₀ : 0 < h₀) (hm0 : 0 ≤ m)
     (R : IsStepRegion A f (2 * M + 3 : ℕ) U V δ h₀ m L) {p : ℕ} (hp : p ≤ 2) {C₁ : ℝ}
     (hE : ∀ x ∈ V, ∀ h, |h| < h₀ →
       |∑ i, b i * (1 / 2 * ω (ballStages A f δ h x i) (f (ballStages A f δ h x i)) +
         H (ballStages A f δ h x i)) - 1 / 2 * ω x (∑ i, b i • f (ballStages A f δ h x i)) - H x| ≤
           C₁ * |h| ^ p) :
     ∃ C, ∃ h₁ > 0, ∀ h, h ≠ 0 → |h| < h₁ →
-      (∀ x ∈ K, ∃ y, IsStep A b f (closedBall x δ) h x y) ∧
+      (∀ x ∈ K, closedBall x δ ⊆ U ∧ ∃ y ∈ U, IsStep A b f (closedBall x δ) h x y) ∧
       ∀ N u, IsOrbit A b f K δ h N u → ∀ n ≤ N,
         |H (u n) - H (u 0)| ≤ C * |h| ^ p + C * n * |h| ^ (M + 1) := by
   have := FiniteDimensional.completeSpace ℝ E
@@ -212,6 +212,7 @@ theorem energy_drift_aux (hω : ∀ u v, ω u v = -ω v u) (hA : SymplecticCoef 
     R.contDiffAt_stepMap hU hf b (hKV hx) (by simpa using hh₀)
   have hid : ∀ x : E, ∀ᶠ y in 𝓝 x, stepMap A b f δ 0 y = y := fun x =>
     Eventually.of_forall fun y => stepMap_zero A b f δ y
+  have hβ : (0 : ℝ) ≤ ∑ i, |b i| := sum_nonneg fun i _ => abs_nonneg _
   obtain ⟨D₁, hD₁0, r₁, hr₁, hD₁⟩ := uniform_of_local hK (g := fun q => |q.2| ^ (M + 2))
     (G := fun q => |modAction ω A b f H δ M q.2 (stepMap A b f δ q.2 q.1) -
       modAction ω A b f H δ M q.2 q.1|) (fun q => by positivity) fun x hx => by
@@ -245,11 +246,14 @@ theorem energy_drift_aux (hω : ∀ u v, ω u v = -ω v u) (hA : SymplecticCoef 
     exact modAction_sub hω R hm0 le_rfl hM h3 h4.le h5 hp (abs_nonneg B)
       (hE q.1 h5 q.2 h3) (fun t ht => ((h2 t ht).2.2.2.1).trans hBB)
       (fun t ht => ((h2 t ht).2.2.2.2).trans hBB)
-  refine ⟨max (2 * D₂) D₁, min h₀ (min r₁ r₂), lt_min hh₀ (lt_min hr₁ hr₂), fun h hne hh => ?_⟩
-  have hh0 := hh.trans_le (min_le_left _ _)
+  refine ⟨max (2 * D₂) D₁, min (min h₀ (δ / ((∑ i, |b i|) * m + 1))) (min r₁ r₂),
+    lt_min (lt_min hh₀ (div_pos hδ (by positivity))) (lt_min hr₁ hr₂), fun h hne hh => ?_⟩
+  have hh0 := hh.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+  have hhs := hh.trans_le ((min_le_left _ _).trans (min_le_right _ _))
   have hh1 := hh.trans_le ((min_le_right _ _).trans (min_le_left _ _))
   have hh2 := hh.trans_le ((min_le_right _ _).trans (min_le_right _ _))
-  refine ⟨fun x hx => ⟨_, R.isStep (hKV hx) hh0⟩, fun N u hu n hn => ?_⟩
+  refine ⟨fun x hx => ⟨R.ball x (hKV hx), _,
+    R.ball x (hKV hx) (R.stepMap_mem b hm0 hδ (hKV hx) hh0 hhs), R.isStep (hKV hx) hh0⟩, fun N u hu n hn => ?_⟩
   have := energy_of_modified (H := H) (Hm := modAction ω A b f H δ M h) (a := D₂ * |h| ^ p)
     (ε := D₁ * |h| ^ (M + 1)) hne
     (fun x hx => (hD₂ x hx h hh2).trans (by show D₂ * |h| ^ (p + 1) ≤ _; rw [pow_succ, mul_assoc]))
@@ -268,7 +272,7 @@ theorem energy_drift_one (hω : ∀ u v, ω u v = -ω v u) (hA : SymplecticCoef 
     (hb : ∑ i, b i = 1) (hU : IsOpen U) (hK : IsCompact K) (hKU : K ⊆ U) {M : ℕ} (hM : 1 ≤ M)
     (hf : ContDiffOn ℝ (2 * M + 3 : ℕ) f U) (hH : ∀ y ∈ U, HasFDerivAt H (ω (f y)) y) :
     ∃ δ > 0, ∃ C, ∃ h₀ > 0, ∀ h, h ≠ 0 → |h| < h₀ →
-      (∀ x ∈ K, ∃ y, IsStep A b f (closedBall x δ) h x y) ∧
+      (∀ x ∈ K, closedBall x δ ⊆ U ∧ ∃ y ∈ U, IsStep A b f (closedBall x δ) h x y) ∧
       ∀ N u, IsOrbit A b f K δ h N u → ∀ n ≤ N,
         |H (u n) - H (u 0)| ≤ C * |h| + C * n * |h| ^ (M + 1) := by
   obtain ⟨V, hKV, δ, hδ, h₀, hh₀, m, hm0, L, hL0, R⟩ :=
@@ -279,7 +283,7 @@ theorem energy_drift_one (hω : ∀ u v, ω u v = -ω v u) (hA : SymplecticCoef 
   have hα0 : 0 ≤ ∑ i, ∑ j, ‖A i j‖ := sum_nonneg fun i _ => sum_nonneg fun j _ => norm_nonneg _
   refine ⟨δ, hδ, ?_⟩
   simpa only [pow_one] using energy_drift_aux (p := 1)
-    (C₁ := (∑ i, |b i|) * (2 * ‖ω‖ * (∑ i, ∑ j, ‖A i j‖) * m ^ 2)) hω hA hU hK hM hf hH hKV hh₀
+    (C₁ := (∑ i, |b i|) * (2 * ‖ω‖ * (∑ i, ∑ j, ‖A i j‖) * m ^ 2)) hω hA hU hK hM hf hH hKV hδ hh₀
     hm0 R (by norm_num) fun x hx h hh =>
     (stage_energy_one hδ.le (fun y hy => hH y (R.ball x hx hy)) hm0 (R.bound x hx) hα0 hα le_rfl hb
       (R.mem x hx h hh) (R.eqn x hx h hh)).trans (le_of_eq (by ring))
@@ -290,7 +294,7 @@ theorem energy_drift_two (hω : ∀ u v, ω u v = -ω v u) (hA : SymplecticCoef 
     (hK : IsCompact K) (hKU : K ⊆ U) {M : ℕ} (hM : 1 ≤ M)
     (hf : ContDiffOn ℝ (2 * M + 3 : ℕ) f U) (hH : ∀ y ∈ U, HasFDerivAt H (ω (f y)) y) :
     ∃ δ > 0, ∃ C, ∃ h₀ > 0, ∀ h, h ≠ 0 → |h| < h₀ →
-      (∀ x ∈ K, ∃ y, IsStep A b f (closedBall x δ) h x y) ∧
+      (∀ x ∈ K, closedBall x δ ⊆ U ∧ ∃ y ∈ U, IsStep A b f (closedBall x δ) h x y) ∧
       ∀ N u, IsOrbit A b f K δ h N u → ∀ n ≤ N,
         |H (u n) - H (u 0)| ≤ C * |h| ^ 2 + C * n * |h| ^ (M + 1) := by
   obtain ⟨V, hKV, δ, hδ, h₀, hh₀, m, hm0, L, hL0, R⟩ :=
@@ -302,7 +306,7 @@ theorem energy_drift_two (hω : ∀ u v, ω u v = -ω v u) (hA : SymplecticCoef 
   refine ⟨δ, hδ, ?_⟩
   exact energy_drift_aux (p := 2)
     (C₁ := (∑ i, |b i|) * (3 * ‖ω‖ * L * (∑ i, ∑ j, ‖A i j‖) ^ 2 * m ^ 2)) hω hA hU hK hM hf hH hKV
-    hh₀ hm0 R le_rfl fun x hx h hh =>
+    hδ hh₀ hm0 R le_rfl fun x hx h hh =>
     (stage_energy_two hω hδ.le (fun y hy => hH y (R.ball x hx hy)) hm0 (R.bound x hx) hL0
       (R.lipschitz x hx) hα0 hα le_rfl hb hbA (R.mem x hx h hh) (R.eqn x hx h hh)).trans
       (le_of_eq (by ring))
