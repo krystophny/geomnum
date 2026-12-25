@@ -16,8 +16,13 @@ import Geomnum.Dynamics.NearReversible
 import Geomnum.Dynamics.PeriodicOrbit
 import Geomnum.Dynamics.ResonantSteps
 import Geomnum.Dynamics.Reversible
+import Geomnum.Dynamics.ReversibleCircle
+import Geomnum.Dynamics.ReversibleFrame
+import Geomnum.Dynamics.ReversibleNewton
+import Geomnum.Dynamics.ReversibleStep
 import Geomnum.Dynamics.StrainedRotation
 import Geomnum.Dynamics.StripCohomology
+import Geomnum.Dynamics.StripVector
 import Geomnum.Dynamics.TorusFourier
 import Geomnum.Dynamics.TorusTransport
 import Geomnum.Dynamics.TwistNewton

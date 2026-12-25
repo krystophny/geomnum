@@ -82,6 +82,10 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   mean shear per step at least $h/M$ and $|e^{2\pi i k\tau} - 1| \ge (h/M)|k|^{-\nu}$ has an invariant
   curve within $C\varepsilon$, for real-analytic exact symplectic $F$ with $|DF - 1| \le hM$. $C$ and the
   bound on $\varepsilon$ do not depend on $h$.
+- Invariant circles of reversible maps in a posteriori form (`exists_reversible_circle`, proof in
+  `docs/reversible-circles.md`): holomorphic $F$ with $F\circ R\circ F = R$, any finite number of actions, a symmetric
+  circle with error $\varepsilon$ and nonzero mean twist has an exactly invariant symmetric circle within $C\varepsilon$.
+  No symplectic form is assumed.
 - Invariant curves of the implicit midpoint rule near a closed orbit of period $T(E)$ of a real-analytic
   Hamiltonian system with one degree of freedom (`exists_midpoint_invariant_curve`): for $T'(E) \ne 0$ and
   every small $h$ with $|e^{2\pi i k h/T} - 1| \ge h\gamma|k|^{-\nu}$ there is a closed invariant curve within
