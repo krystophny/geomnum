@@ -1,6 +1,7 @@
 import Geomnum.Analysis.Complexify
 import Geomnum.Analysis.CutOff
 import Geomnum.Analysis.PostComposition
+import Geomnum.Analysis.SimplePole
 import Geomnum.Analysis.UniformRemainder
 import Geomnum.Analysis.ZeroProduct
 import Geomnum.DeRham.Periods

@@ -119,6 +119,9 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   numerical orbit (`modEnergyAt_step`, `defect_bound`). For real-analytic $f$ and $M \approx \kappa/|h|$ the
   drift is exponentially small, $|H(u_n) - H(u_0)| \le C|h|^p + Cn\,e^{-\kappa/|h|}$
   (`energy_exponential_one`, `energy_exponential_two`).
+- Regularized simple poles: if $\zeta$ has one simple zero $r_0$ in $(a,b)$, then
+  $\int_a^b \varphi/(\zeta \pm i\varepsilon) \to \mathrm{PV}\int_a^b \varphi/\zeta \mp i\pi\varphi(r_0)/|\zeta'(r_0)|$
+  for $\varepsilon \to 0^+$ (`tendsto_integral_div_add_pos`, `tendsto_principalValue`).
 - Remainders with constants that do not depend on the function: second central differences
   (`norm_central_difference_le`), central differences of curves (`norm_symm_sub_le`,
   `norm_symm_add_le`), derivatives of $g\circ f$ (`exists_iteratedFDeriv_comp_bound`), and the
