@@ -86,6 +86,10 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   `docs/reversible-circles.md`): holomorphic $F$ with $F\circ R\circ F = R$, any finite number of actions, a symmetric
   circle with error $\varepsilon$ and nonzero mean twist has an exactly invariant symmetric circle within $C\varepsilon$.
   No symplectic form is assumed.
+- Invariant circles in a family $\Phi_a$ of holomorphic reversible maps (`exists_reversible_circle_family`): if $\Phi_0$
+  has a symmetric invariant circle with Diophantine rotation whose neighbours rotate at a different rate, then
+  $\Phi_a$ has one within $Ca$ of it for every small $a \ge 0$. `quotient`: $(g(m+\delta)-g(m))/\delta$ is $C^n$ through
+  $\delta = 0$, which removes the amplitude from maps scaled around a fixed point.
 - Invariant curves of the implicit midpoint rule near a closed orbit of period $T(E)$ of a real-analytic
   Hamiltonian system with one degree of freedom (`exists_midpoint_invariant_curve`): for $T'(E) \ne 0$ and
   every small $h$ with $|e^{2\pi i k h/T} - 1| \ge h\gamma|k|^{-\nu}$ there is a closed invariant curve within
