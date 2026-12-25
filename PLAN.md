@@ -276,6 +276,7 @@ per code avoids duplicated definitions.
 | Discrete de Rham complex on tetrahedra | P1, Nédélec, Raviart–Thomas, $\nabla\times$ P1 $\subset$ divergence-free RT0 | geomnum G | GORILLA, MEPHIT |
 | Densities and forms | covariant tensor densities as differential forms, reluctivity density $\nu_{kl} = g_{kl}\nu/\sqrt{g}$ as Hodge operator, metric-free grad, curl and div | geomnum (new layer on normed spaces) | MEPHIT |
 | Guiding-centre Lagrangian | $L = \frac{e}{c}A^*_i\dot x^i - H$, canonical form when $A^*_r = 0$, invariance of $v_\parallel^2 - 2U$ | geomnum `Models/GuidingCentre` | SIMPLE, GORILLA |
+| Comparison of numerical settings | drift of an invariant after $n$ steps, exponential bounds on marker counts, certificate for the difference of two loss fractions from the same starts | geomnum `Statistics`, D | SIMPLE |
 | Implicit function theorem, Lax–Milgram, Neumann series | applications only | Mathlib | all |
 | Canonicalizing coordinate ODE, exit time from a tetrahedron, Fourier reduction, linearized ideal MHD | paper-specific | `<code>-formal` | one code each |
 

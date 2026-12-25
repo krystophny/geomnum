@@ -56,6 +56,7 @@ import Geomnum.Numerics.EnergyExponential
 import Geomnum.Numerics.ExactStep
 import Geomnum.Numerics.ImplicitMidpoint
 import Geomnum.Numerics.InterpolationDefect
+import Geomnum.Numerics.InvariantDrift
 import Geomnum.Numerics.LocalStep
 import Geomnum.Numerics.MidpointClosedOrbit
 import Geomnum.Numerics.MidpointCriterion
@@ -83,6 +84,7 @@ import Geomnum.PiecewiseSmooth.FlowMap
 import Geomnum.PiecewiseSmooth.NullSet
 import Geomnum.PiecewiseSmooth.Refraction
 import Geomnum.PiecewiseSmooth.Saltation
+import Geomnum.Statistics.MarkerCount
 import Geomnum.Symplectic.Conjugation
 import Geomnum.Symplectic.Linear
 import Geomnum.WeakForms.BoxGreen
