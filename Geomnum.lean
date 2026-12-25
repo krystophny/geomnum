@@ -73,6 +73,7 @@ import Geomnum.Numerics.OneStep
 import Geomnum.Numerics.PartitionedRungeKutta
 import Geomnum.Numerics.PowerBound
 import Geomnum.Numerics.RungeKutta
+import Geomnum.Numerics.RungeKuttaFour
 import Geomnum.Numerics.StageEquations
 import Geomnum.Numerics.StepMap
 import Geomnum.Numerics.StepResonance

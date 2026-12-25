@@ -119,6 +119,11 @@ Composition, inverse, and conjugation $\chi^{-1}\circ\Psi\circ\chi$ by a coordin
   (`global_error`). Order one for $\sum b_i = 1$, order two if also
   $\sum_i b_i\sum_j a_{ij} = 1/2$ and the same for $\hat a$, on compact time intervals and open
   domains (`convergence_order_one`, `convergence_order_two`).
+- The classical Runge–Kutta method has the local error $Ch^5$ and order four for $f \in C^4(U)$
+  (`rk4_local_error`, `rk4_convergence`). For an oscillator with $x = h\omega$ one step multiplies the
+  energy by $1 - x^6/72 + x^8/576$ (`rk4_oscillator`), which after $n$ steps with $x^2 \le 8$ is a loss of
+  at most $nx^6/72$ (`rk4_oscillator_iterate`). Restoring an invariant along a direction in which it
+  varies keeps the order (`restored_order`).
 - Energy over long times: for a symplectic method of order $p \in \{1,2\}$, $f \in C^{2M+3}(U)$
   and numerical orbits in a compact subset of $U$,
   $|H(u_n) - H(u_0)| \le C|h|^p + Cn|h|^{M+1}$ (`energy_drift_one`, `energy_drift_two`). The
