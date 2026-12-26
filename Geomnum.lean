@@ -72,8 +72,10 @@ import Geomnum.Numerics.NewtonCurve
 import Geomnum.Numerics.OneStep
 import Geomnum.Numerics.PartitionedRungeKutta
 import Geomnum.Numerics.PowerBound
+import Geomnum.Numerics.QuinticSpline
 import Geomnum.Numerics.RungeKutta
 import Geomnum.Numerics.RungeKuttaFour
+import Geomnum.Numerics.SplineComparison
 import Geomnum.Numerics.StageEquations
 import Geomnum.Numerics.StepMap
 import Geomnum.Numerics.StepResonance
@@ -87,6 +89,7 @@ import Geomnum.PiecewiseSmooth.FlowMap
 import Geomnum.PiecewiseSmooth.NullSet
 import Geomnum.PiecewiseSmooth.Refraction
 import Geomnum.PiecewiseSmooth.Saltation
+import Geomnum.Statistics.EmpiricalBernstein
 import Geomnum.Statistics.MarkerCount
 import Geomnum.Symplectic.Conjugation
 import Geomnum.Symplectic.Linear
