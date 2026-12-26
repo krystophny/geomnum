@@ -527,14 +527,14 @@ theorem collocation_local [FiniteDimensional ℝ E] {f : E → E} {U : Set E} {s
     rw [this, yΦ h (right_mem_Icc.2 hh.le)]
   rwa [g1, g0] at fin
 
-/-- **Order of collocation methods.** For `f ∈ Cᵖ⁺¹(U)` the global error on `[0, T]` is `O(hᵖ)`. -/
-theorem collocation_convergence [FiniteDimensional ℝ E] {f : E → E} {U : Set E} {s p : ℕ}
-    {a : Fin s → Fin s → ℝ} {b c : Fin s → ℝ} (hp : p ≠ 0) (hc : Function.Injective c)
+/-- The local error `O(hᵖ⁺¹)` of a collocation method along a solution. -/
+theorem collocation_localOrder [FiniteDimensional ℝ E] {f : E → E} {U : Set E} {s p : ℕ}
+    {a : Fin s → Fin s → ℝ} {b c : Fin s → ℝ} (hc : Function.Injective c)
     (hc01 : ∀ i, c i ∈ Icc (0 : ℝ) 1) (hC : ∀ i, ∀ k < s, ∑ j, a i j * c j ^ k = c i ^ (k + 1) / (k + 1))
     (hB : ∀ k < p, ∑ i, b i * c i ^ k = 1 / (k + 1)) (hsp : s ≤ p) (hU : IsOpen U)
-    (hf : ContDiffOn ℝ (p + 1 : ℕ) f U) {y : ℝ → E} {T : ℝ} (hT : 0 ≤ T)
+    (hf : ContDiffOn ℝ (p + 1 : ℕ) f U) {y : ℝ → E} {T : ℝ}
     (hy : ∀ t ∈ Icc 0 T, HasDerivWithinAt y (f (y t)) (Icc 0 T) t) (hyU : ∀ t ∈ Icc 0 T, y t ∈ U) :
-    ConvergesWithOrder p (fun i j => a i j • ContinuousLinearMap.id ℝ E) b f y T := by
+    LocalOrder p (fun i j => a i j • ContinuousLinearMap.id ℝ E) b f y T := by
   have := FiniteDimensional.completeSpace ℝ E
   have hK : IsCompact (y '' Icc 0 T) :=
     isCompact_Icc.image_of_continuousOn fun t ht => (hy t ht).continuousWithinAt
@@ -557,9 +557,9 @@ theorem collocation_convergence [FiniteDimensional ℝ E] {f : E → E} {U : Set
   have hδ0 : 0 < δ := lt_min hδ₁ (by positivity)
   have hsub : cthickening (2 * δ) (y '' Icc 0 T) ⊆ cthickening (2 * δ₁) (y '' Icc 0 T) :=
     cthickening_mono (by linarith [min_le_left δ₁ (lam / 2)]) _
-  refine convergesWithOrder_of_local (δ := δ) (M := max M (δ / η)) (L := L) (C := ∑ x ∈ F, C x) hp hT hδ0
-    (le_max_of_le_left hM0) hL0 (fun u hu => (hML u (hsub hu)).1.trans (le_max_left _ _))
-    (fun u hu v hv => hL u (hsub hu) v (hsub hv)) (sum_nonneg fun x hx => hC0 x (hKU (hFK x hx))) ?_
+  refine ⟨δ, hδ0, max M (δ / η), le_max_of_le_left hM0, L, hL0, ∑ x ∈ F, C x,
+    sum_nonneg fun x hx => hC0 x (hKU (hFK x hx)), fun u hu => (hML u (hsub hu)).1.trans (le_max_left _ _),
+    fun u hu v hv => hL u (hsub hu) v (hsub hv), ?_⟩
   intro t h ht hh hth hMh Y hYb hY
   have htT : t ∈ Icc 0 T := ⟨ht, by linarith⟩
   have hhη : h ≤ η := by
@@ -583,6 +583,17 @@ theorem collocation_convergence [FiniteDimensional ℝ E] {f : E → E} {U : Set
   simp only [add_zero] at key
   exact key.trans (mul_le_mul_of_nonneg_right (single_le_sum (f := C) (fun x hx => hC0 x (hKU (hFK x hx))) hxF)
     (by positivity))
+
+/-- **Order of collocation methods.** For `f ∈ Cᵖ⁺¹(U)` the global error on `[0, T]` is `O(hᵖ)`. -/
+theorem collocation_convergence [FiniteDimensional ℝ E] {f : E → E} {U : Set E} {s p : ℕ}
+    {a : Fin s → Fin s → ℝ} {b c : Fin s → ℝ} (hp : p ≠ 0) (hc : Function.Injective c)
+    (hc01 : ∀ i, c i ∈ Icc (0 : ℝ) 1) (hC : ∀ i, ∀ k < s, ∑ j, a i j * c j ^ k = c i ^ (k + 1) / (k + 1))
+    (hB : ∀ k < p, ∑ i, b i * c i ^ k = 1 / (k + 1)) (hsp : s ≤ p) (hU : IsOpen U)
+    (hf : ContDiffOn ℝ (p + 1 : ℕ) f U) {y : ℝ → E} {T : ℝ} (hT : 0 ≤ T)
+    (hy : ∀ t ∈ Icc 0 T, HasDerivWithinAt y (f (y t)) (Icc 0 T) t) (hyU : ∀ t ∈ Icc 0 T, y t ∈ U) :
+    ConvergesWithOrder p (fun i j => a i j • ContinuousLinearMap.id ℝ E) b f y T :=
+  have := FiniteDimensional.completeSpace ℝ E
+  (collocation_localOrder hc hc01 hC hB hsp hU hf hy hyU).converges hp hT
 
 /-! ### Gauss methods with two, three and four stages -/
 

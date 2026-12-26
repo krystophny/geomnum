@@ -260,15 +260,15 @@ theorem local_error_two (hS : Convex ℝ S) (hf : ∀ u ∈ S, HasFDerivAt f (f'
         (N * M ^ 2 + L ^ 2 * M) * h ^ 2 * h := by gcongr
     _ = _ := by ring
 
-/-- **Stability**: two steps with stages where `f` is `L`-Lipschitz. -/
-theorem step_stability {K : Set E} (hL0 : 0 ≤ L)
+/-- The increments of two steps with stages where `f` is `L`-Lipschitz. -/
+theorem step_increment {K : Set E} (hL0 : 0 ≤ L)
     (hL : ∀ u ∈ K, ∀ v ∈ K, ‖f u - f v‖ ≤ L * ‖u - v‖)
     (hA : ∀ i, ∑ j, ‖A i j‖ ≤ α) (hβ : ∑ i, |b i| ≤ β) (hh : 0 ≤ h) (hsmall : h * α * L ≤ 1 / 2)
     {x x' : E} {Y' : Fin s → E} (hYK : ∀ i, Y i ∈ K) (hYK' : ∀ i, Y' i ∈ K)
     (hY : ∀ i, Y i = x + h • ∑ j, A i j (f (Y j)))
     (hY' : ∀ i, Y' i = x' + h • ∑ j, A i j (f (Y' j))) :
-    ‖(x + h • ∑ i, b i • f (Y i)) - (x' + h • ∑ i, b i • f (Y' i))‖ ≤
-      (1 + 2 * β * L * h) * ‖x - x'‖ := by
+    ‖(x + h • ∑ i, b i • f (Y i)) - (x' + h • ∑ i, b i • f (Y' i)) - (x - x')‖ ≤
+      2 * β * L * h * ‖x - x'‖ := by
   have hβ0 : 0 ≤ β := (sum_nonneg fun i _ => abs_nonneg _).trans hβ
   have hf : ∀ j, ‖f (Y j) - f (Y' j)‖ ≤ L * ‖Y - Y'‖ := fun j =>
     (hL _ (hYK j) _ (hYK' j)).trans (by gcongr; exact norm_le_pi_norm (Y - Y') j)
@@ -290,16 +290,27 @@ theorem step_stability {K : Set E} (hL0 : 0 ≤ L)
         gcongr
         exact norm_sum_apply_le (hA i) (by positivity) hf
     nlinarith [norm_nonneg (Y - Y'), mul_le_mul_of_nonneg_right hsmall (norm_nonneg (Y - Y'))]
-  have e : (x + h • ∑ i, b i • f (Y i)) - (x' + h • ∑ i, b i • f (Y' i)) =
-      (x - x') + h • ∑ i, b i • (f (Y i) - f (Y' i)) := by
+  have e : (x + h • ∑ i, b i • f (Y i)) - (x' + h • ∑ i, b i • f (Y' i)) - (x - x') =
+      h • ∑ i, b i • (f (Y i) - f (Y' i)) := by
     simp only [smul_sub, sum_sub_distrib]; abel
-  rw [e]
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_smul, Real.norm_of_nonneg hh]
-  calc _ ≤ ‖x - x'‖ + h * (β * (L * (2 * ‖x - x'‖))) := by
+  rw [e, norm_smul, Real.norm_of_nonneg hh]
+  calc _ ≤ h * (β * (L * (2 * ‖x - x'‖))) := by
         gcongr
         exact norm_weighted_le hβ (by positivity) fun i => (hf i).trans (by gcongr)
     _ = _ := by ring
+
+/-- **Stability**: two steps with stages where `f` is `L`-Lipschitz. -/
+theorem step_stability {K : Set E} (hL0 : 0 ≤ L)
+    (hL : ∀ u ∈ K, ∀ v ∈ K, ‖f u - f v‖ ≤ L * ‖u - v‖)
+    (hA : ∀ i, ∑ j, ‖A i j‖ ≤ α) (hβ : ∑ i, |b i| ≤ β) (hh : 0 ≤ h) (hsmall : h * α * L ≤ 1 / 2)
+    {x x' : E} {Y' : Fin s → E} (hYK : ∀ i, Y i ∈ K) (hYK' : ∀ i, Y' i ∈ K)
+    (hY : ∀ i, Y i = x + h • ∑ j, A i j (f (Y j)))
+    (hY' : ∀ i, Y' i = x' + h • ∑ j, A i j (f (Y' j))) :
+    ‖(x + h • ∑ i, b i • f (Y i)) - (x' + h • ∑ i, b i • f (Y' i))‖ ≤
+      (1 + 2 * β * L * h) * ‖x - x'‖ := by
+  have h1 := step_increment (b := b) hL0 hL hA hβ hh hsmall hYK hYK' hY hY'
+  have h2 := norm_le_norm_sub_add ((x + h • ∑ i, b i • f (Y i)) - (x' + h • ∑ i, b i • f (Y' i))) (x - x')
+  linarith
 
 end Local
 
@@ -470,6 +481,21 @@ theorem convergesWithOrder_of_local [CompleteSpace E] {p : ℕ} (hp : p ≠ 0) (
   exact convergence_of_local hp hT hδ' hM0 hL0 (fun u hu => hM u (hsub hu))
     (fun u hu v hv => hL u (hsub hu) v (hsub hv)) hC fun t h ht hh hth hMh Y hYb hY =>
       hloc t h ht hh hth (hMh.trans hle) Y (fun i => closedBall_subset_closedBall hle (hYb i)) hY
+
+/-- Local error `O(hᵖ⁺¹)` of the steps that start on `y`, with the bounds of `f` on a tube of radius `2 δ`. -/
+def LocalOrder (p : ℕ) (A : Fin s → Fin s → E →L[ℝ] E) (b : Fin s → ℝ) (f : E → E) (y : ℝ → E) (T : ℝ) :
+    Prop :=
+  ∃ δ > 0, ∃ M ≥ 0, ∃ L ≥ 0, ∃ C ≥ 0, (∀ u ∈ cthickening (2 * δ) (y '' Set.Icc 0 T), ‖f u‖ ≤ M) ∧
+    (∀ u ∈ cthickening (2 * δ) (y '' Set.Icc 0 T),
+      ∀ v ∈ cthickening (2 * δ) (y '' Set.Icc 0 T), ‖f u - f v‖ ≤ L * ‖u - v‖) ∧
+    ∀ t h, 0 ≤ t → 0 < h → t + h ≤ T → M * h ≤ δ → ∀ Y : Fin s → E,
+      (∀ i, Y i ∈ closedBall (y t) δ) → (∀ i, Y i = y t + h • ∑ j, A i j (f (Y j))) →
+      ‖y t + h • ∑ i, b i • f (Y i) - y (t + h)‖ ≤ C * h ^ (p + 1)
+
+theorem LocalOrder.converges [CompleteSpace E] {p : ℕ} (hp : p ≠ 0) (hT : 0 ≤ T)
+    (H : LocalOrder p A b f y T) : ConvergesWithOrder p A b f y T := by
+  obtain ⟨δ, hδ, M, hM0, L, hL0, C, hC, hM, hL, hloc⟩ := H
+  exact convergesWithOrder_of_local hp hT hδ hM0 hL0 hM hL hC hloc
 
 /-- Restriction of the solution to one step, shifted to start at `0`. -/
 theorem solution_shift {t h : ℝ} (ht : 0 ≤ t) (hth : t + h ≤ T)

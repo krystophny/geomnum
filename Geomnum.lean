@@ -60,6 +60,7 @@ import Geomnum.Numerics.ExactStep
 import Geomnum.Numerics.ImplicitMidpoint
 import Geomnum.Numerics.InterpolationDefect
 import Geomnum.Numerics.InvariantDrift
+import Geomnum.Numerics.InvariantProjection
 import Geomnum.Numerics.LocalStep
 import Geomnum.Numerics.MidpointClosedOrbit
 import Geomnum.Numerics.MidpointCriterion
