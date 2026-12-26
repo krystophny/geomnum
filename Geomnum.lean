@@ -51,6 +51,7 @@ import Geomnum.Flows.SmoothDependence
 import Geomnum.Flows.TimeDependent
 import Geomnum.Flows.TruncatedSeries
 import Geomnum.Numerics.ChartStep
+import Geomnum.Numerics.Collocation
 import Geomnum.Numerics.ComplexStep
 import Geomnum.Numerics.Convergence
 import Geomnum.Numerics.EnergyDrift
