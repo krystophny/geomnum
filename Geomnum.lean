@@ -50,7 +50,9 @@ import Geomnum.Flows.Reversible
 import Geomnum.Flows.SmoothDependence
 import Geomnum.Flows.TimeDependent
 import Geomnum.Flows.TruncatedSeries
+import Geomnum.Numerics.AdaptiveStep
 import Geomnum.Numerics.ChartStep
+import Geomnum.Numerics.Collocation
 import Geomnum.Numerics.ComplexStep
 import Geomnum.Numerics.Convergence
 import Geomnum.Numerics.EnergyDrift
@@ -59,6 +61,7 @@ import Geomnum.Numerics.ExactStep
 import Geomnum.Numerics.ImplicitMidpoint
 import Geomnum.Numerics.InterpolationDefect
 import Geomnum.Numerics.InvariantDrift
+import Geomnum.Numerics.InvariantProjection
 import Geomnum.Numerics.LocalStep
 import Geomnum.Numerics.MidpointClosedOrbit
 import Geomnum.Numerics.MidpointCriterion
@@ -80,6 +83,7 @@ import Geomnum.Numerics.StageEquations
 import Geomnum.Numerics.StepMap
 import Geomnum.Numerics.StepResonance
 import Geomnum.Numerics.SymplecticEuler
+import Geomnum.Numerics.WeakConvergence
 import Geomnum.PiecewiseSmooth.Canonical
 import Geomnum.PiecewiseSmooth.Chain
 import Geomnum.PiecewiseSmooth.Crossing

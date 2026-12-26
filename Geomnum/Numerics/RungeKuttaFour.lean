@@ -353,10 +353,10 @@ theorem flowDeriv_contDiffOn {f : E → E} {U : Set E} (hU : IsOpen U) (hf : Con
       have a : ContDiffOn ℝ n (fderiv ℝ (flowDeriv f k)) U := i.fderiv_of_isOpen hU (by norm_cast)
       exact a.clm_apply (hf.of_le (by exact_mod_cast (by omega : n ≤ 4)))
 
-/-- **Order four on `[0, T]`** for `f ∈ C⁴(U)`. -/
-theorem rk4_convergence [FiniteDimensional ℝ E] {f : E → E} {U : Set E} {y : ℝ → E} {T : ℝ} (hU : IsOpen U)
-    (hf : ContDiffOn ℝ 4 f U) (hT : 0 ≤ T) (hy : ∀ t ∈ Icc 0 T, HasDerivWithinAt y (f (y t)) (Icc 0 T) t)
-    (hyU : ∀ t ∈ Icc 0 T, y t ∈ U) : ConvergesWithOrder 4 rk4A rk4b f y T := by
+/-- The local error of order five along a solution, for `f ∈ C⁴(U)`. -/
+theorem rk4_localOrder [FiniteDimensional ℝ E] {f : E → E} {U : Set E} {y : ℝ → E} {T : ℝ} (hU : IsOpen U)
+    (hf : ContDiffOn ℝ 4 f U) (hy : ∀ t ∈ Icc 0 T, HasDerivWithinAt y (f (y t)) (Icc 0 T) t)
+    (hyU : ∀ t ∈ Icc 0 T, y t ∈ U) : LocalOrder 4 rk4A rk4b f y T := by
   have := FiniteDimensional.completeSpace ℝ E
   have hK : IsCompact (y '' Icc 0 T) :=
     isCompact_Icc.image_of_continuousOn fun t ht => (hy t ht).continuousWithinAt
@@ -377,10 +377,9 @@ theorem rk4_convergence [FiniteDimensional ℝ E] {f : E → E} {U : Set E} {y :
   have hCD : ∀ k ≤ 4, C k ≤ D := fun k hk => (le_abs_self _).trans (by
     rw [hD]; exact single_le_sum (f := fun k => |C k|) (fun _ _ => abs_nonneg _) (mem_range.2 (by omega)))
   have hD0 : 0 ≤ D := by rw [hD]; exact sum_nonneg fun _ _ => abs_nonneg _
-  refine convergesWithOrder_of_local (δ := δ) (M := max M δ) (L := L) (C := (D + D) * (2 + L * (7 + L * (3 + L)) +
-    N * (D + D) * ((1 + (2 + L) ^ 2) * (2 + L) + (2 + 2 * L + L ^ 2) + (2 + 2 * L + L ^ 2) ^ 2)))
-    four_ne_zero hT hδ (le_max_of_le_left hM0) hL0 (fun u hu => (hML u hu).1.trans (le_max_left _ _)) hL
-    (by positivity) ?_
+  refine ⟨δ, hδ, max M δ, le_max_of_le_left hM0, L, hL0, (D + D) * (2 + L * (7 + L * (3 + L)) +
+    N * (D + D) * ((1 + (2 + L) ^ 2) * (2 + L) + (2 + 2 * L + L ^ 2) + (2 + 2 * L + L ^ 2) ^ 2)), by positivity,
+    fun u hu => (hML u hu).1.trans (le_max_left _ _), hL, ?_⟩
   intro t h ht hh hth hMh Y hYb hY
   have hh1 : h ≤ 1 := by
     have := (mul_le_mul_of_nonneg_right (le_max_right M δ) hh.le).trans hMh
@@ -440,6 +439,13 @@ theorem rk4_convergence [FiniteDimensional ℝ E] {f : E → E} {U : Set E} {y :
     module
   rw [e]
   exact key
+
+/-- **Order four on `[0, T]`** for `f ∈ C⁴(U)`. -/
+theorem rk4_convergence [FiniteDimensional ℝ E] {f : E → E} {U : Set E} {y : ℝ → E} {T : ℝ} (hU : IsOpen U)
+    (hf : ContDiffOn ℝ 4 f U) (hT : 0 ≤ T) (hy : ∀ t ∈ Icc 0 T, HasDerivWithinAt y (f (y t)) (Icc 0 T) t)
+    (hyU : ∀ t ∈ Icc 0 T, y t ∈ U) : ConvergesWithOrder 4 rk4A rk4b f y T :=
+  have := FiniteDimensional.completeSpace ℝ E
+  (rk4_localOrder hU hf hy hyU).converges four_ne_zero hT
 
 /-- One step for `q' = ω p`, `p' = -ω q`, `x = h ω`. -/
 noncomputable def rk4Rotate (x : ℝ) (w : ℝ × ℝ) : ℝ × ℝ :=
