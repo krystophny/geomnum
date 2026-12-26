@@ -50,6 +50,7 @@ import Geomnum.Flows.Reversible
 import Geomnum.Flows.SmoothDependence
 import Geomnum.Flows.TimeDependent
 import Geomnum.Flows.TruncatedSeries
+import Geomnum.Numerics.AdaptiveStep
 import Geomnum.Numerics.ChartStep
 import Geomnum.Numerics.Collocation
 import Geomnum.Numerics.ComplexStep
