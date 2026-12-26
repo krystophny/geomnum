@@ -81,6 +81,7 @@ import Geomnum.Numerics.StageEquations
 import Geomnum.Numerics.StepMap
 import Geomnum.Numerics.StepResonance
 import Geomnum.Numerics.SymplecticEuler
+import Geomnum.Numerics.WeakConvergence
 import Geomnum.PiecewiseSmooth.Canonical
 import Geomnum.PiecewiseSmooth.Chain
 import Geomnum.PiecewiseSmooth.Crossing
